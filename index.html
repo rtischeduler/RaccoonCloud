@@ -1,0 +1,2503 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<title>RaccoonCloud</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;600;700&display=swap">
+<script>
+window.__rcLog = (level, text) => (console[level] || console.log)(String(text).replace(/((?:user_token|token|password|passwd|cookie|authorization|sign|sn)["']?\s*[:=]\s*["']?)(?!null|undefined)[^"'&;,\s}]{4,}/gi, "$1[hidden]"));
+</script>
+<style>
+:root { --bg: #000; --panel: #0a0a0a; --card: #141414; --text: #fff; --bad: #ff6b6b; }
+html { --line: color-mix(in srgb, var(--text) 14%, transparent); --strong: color-mix(in srgb, var(--text) 45%, transparent); --tint: color-mix(in srgb, var(--text) 9%, transparent); --muted: color-mix(in srgb, var(--text) 60%, transparent); --grid: color-mix(in srgb, var(--text) 9%, transparent); }
+*, *::before, *::after { box-sizing: border-box; border-radius: 0; }
+* { font-family: var(--font, "Comfortaa"), system-ui, sans-serif; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100dvh; color: var(--text); background-color: var(--bg); background-image: linear-gradient(to right, var(--grid) 1px, transparent 1px), linear-gradient(to bottom, var(--grid) 1px, transparent 1px); background-size: 44px 44px; font-size: 14px; font-weight: 600; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+::selection { background: var(--text); color: var(--bg); }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: var(--strong); }
+
+button, input, select { margin: 0; color: var(--text); background-color: var(--card); border: 1px solid var(--line); outline: 0; }
+button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 8px 14px; font-size: 11px; font-weight: 700; letter-spacing: .1em; line-height: 1.3; text-transform: uppercase; text-align: center; cursor: pointer; }
+button.primary, button.on { background-color: var(--text); border-color: var(--text); color: var(--bg); }
+button:disabled { opacity: .4; cursor: default; }
+button:focus-visible { background-color: var(--text); border-color: var(--text); color: var(--bg); }
+@media (hover: hover) {
+  button:hover:not(:disabled) { background-color: var(--text); border-color: var(--text); color: var(--bg); }
+  button.primary:hover:not(:disabled), button.on:hover:not(:disabled) { background-color: transparent; color: var(--text); }
+}
+input:not([type=checkbox]), select { width: 100%; min-width: 0; min-height: 40px; padding: 9px 12px; font-size: 13px; font-weight: 600; }
+input::placeholder { color: var(--muted); }
+input:not([type=checkbox]):hover, input:not([type=checkbox]):focus, select:hover, select:focus { border-color: var(--text); }
+select { -webkit-appearance: none; appearance: none; padding-right: 36px; cursor: pointer; text-overflow: ellipsis; background-image: linear-gradient(45deg, transparent 50%, var(--text) 50%), linear-gradient(135deg, var(--text) 50%, transparent 50%); background-position: right 17px center, right 12px center; background-size: 5px 5px; background-repeat: no-repeat; }
+select option { background: var(--panel); color: var(--text); }
+input[type=checkbox] { -webkit-appearance: none; appearance: none; position: relative; flex: 0 0 44px; width: 44px; height: 22px; padding: 0; background: transparent; border: 1px solid var(--text); cursor: pointer; }
+input[type=checkbox]::before { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; background: var(--text); transition: transform .15s ease; }
+input[type=checkbox]:checked { background: var(--text); }
+input[type=checkbox]:checked::before { transform: translateX(22px); background: var(--panel); }
+input[type=checkbox]:focus-visible { outline: 1px solid var(--text); outline-offset: 2px; }
+
+main { max-width: 1200px; margin: 0 auto; padding: 20px; }
+#status { min-height: 22px; margin: 0 0 12px; text-align: center; color: var(--muted); overflow-wrap: anywhere; font-size: 11px; letter-spacing: .3em; text-transform: uppercase; }
+#status.bad { color: var(--bad); }
+#boot { display: flex; justify-content: center; gap: 8px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+.row > button { flex: 1 1 120px; }
+.row > input { flex: 1 1 180px; width: auto !important; }
+.row > input + button { flex: 0 0 auto; min-width: 72px; }
+#search { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+#search input { flex: 1 1 200px; width: auto; }
+#labels { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 14px; }
+#labels button { flex: none; white-space: nowrap; }
+#grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.card { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0; padding: 0; overflow: hidden; text-align: left; background-color: var(--panel); }
+.card img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; background: var(--tint); }
+.card span { padding: 9px 12px; overflow-wrap: anywhere; }
+#more { display: flex; margin: 16px auto; }
+.muted { color: var(--muted); }
+
+dialog { width: min(440px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow-x: hidden; overflow-y: auto; padding: 0 20px 20px; color: var(--text); background: var(--panel); border: 1px solid var(--line); box-shadow: 0 32px 80px rgba(0,0,0,.5); font-weight: 600; }
+dialog[open]::backdrop { animation: bdIn .3s ease-out; }
+dialog.closing { pointer-events: none; }
+dialog.closing::backdrop { animation: bdOut .44s ease-in forwards; }
+@keyframes bdIn { from { opacity: 0; } }
+@keyframes bdOut { to { opacity: 0; } }
+dialog:not([open]) { display: none; }
+dialog.flat { display: block; position: fixed; z-index: 2147483000; top: 50%; left: 50%; margin: 0; transform: translate(-50%, -50%); animation: none; box-shadow: 0 0 0 100vmax rgba(0,0,0,.62); }
+dialog::backdrop { background: rgba(0,0,0,.62); }
+dialog h2 { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 -20px 16px; padding: 12px 12px 12px 20px; font-size: 13px; font-weight: 900; letter-spacing: .24em; text-transform: uppercase; background: linear-gradient(var(--tint), var(--tint)), var(--panel); border-bottom: 1px solid var(--line); }
+dialog h2 > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+dialog h2 .dx { flex: 0 0 32px; width: 32px; height: 32px; min-height: 0; padding: 0; font-size: 18px; letter-spacing: 0; line-height: 1; }
+dialog p { margin: 12px 0; overflow-wrap: anywhere; }
+dialog p:empty { display: none; }
+#detail { width: min(560px, calc(100vw - 24px)); }
+#shots { display: flex; gap: 8px; overflow-x: auto; }
+#shots:not(:empty) { margin-bottom: 12px; }
+#shots img { flex: none; height: 200px; max-width: 100%; object-fit: cover; border: 1px solid var(--line); }
+#about { white-space: pre-wrap; color: var(--muted); font-size: 13px; }
+#controls label { display: flex; align-items: center; gap: 14px; margin: 0; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 12px; letter-spacing: .06em; cursor: pointer; }
+#controls label input[type=checkbox] { order: -1; }
+#controls label:has(select) { flex-direction: column; align-items: stretch; gap: 8px; padding-top: 0; text-transform: uppercase; font-size: 11px; letter-spacing: .14em; }
+#controls label select { text-transform: none; letter-spacing: 0; }
+#controls label.sens { flex-direction: column; align-items: stretch; gap: 8px; position: relative; text-transform: uppercase; font-size: 11px; letter-spacing: .14em; border-bottom: 1px solid var(--line); }
+#controls label.sens #sensVal { position: absolute; right: 0; top: 14px; text-transform: none; letter-spacing: .04em; }
+#controls label.sens input[type=range] { width: 100%; margin: 0; accent-color: currentColor; }
+#pads { color: var(--muted); font-size: 12px; }
+#controls .row { margin-top: 16px; }
+
+#coins { flex: 1; text-align: right; font-size: 11px; font-weight: 600; letter-spacing: .08em; color: var(--muted); }
+#rmsg { color: var(--muted); font-size: 12px; }
+#week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 12px 0; }
+#week span { padding: 6px 0; text-align: center; white-space: nowrap; overflow: hidden; font-size: 10px; color: var(--muted); border: 1px solid var(--line); }
+#week span.on { background: var(--text); border-color: var(--text); color: var(--bg); }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.tabs button { flex: 1 1 90px; }
+#rlist { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 16px; max-height: 38dvh; overflow-y: auto; }
+#rlist p { margin: 0; font-size: 12px; }
+.ritem { display: flex; flex: none; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 12px; border: 1px solid var(--line); font-size: 12px; }
+.ritem > div { min-width: 0; overflow-wrap: anywhere; }
+.ritem small { display: block; color: var(--muted); }
+.ritem button { flex: none; }
+
+#play { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; background: #000; color: var(--text); }
+#bar { position: relative; flex: none; z-index: 10; display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; height: calc(36px + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px)); color: var(--text); background-color: var(--panel); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); font-size: .72rem; }
+#chips { display: flex; align-items: center; gap: 2px; height: 100%; min-width: 0; overflow: hidden; pointer-events: none; }
+#chips span { display: flex; align-items: center; height: 26px; padding: 0 8px; font-size: .72rem; font-weight: 500; line-height: 1; letter-spacing: 0; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: .65; background: transparent; border: 0; }
+#chips span:empty { display: none; }
+#bar #padsBtn { flex: none; width: auto; height: 26px; min-height: 0; padding: 0 8px; gap: 5px; font-size: .72rem; font-weight: 500; letter-spacing: 0; opacity: .65; background-color: transparent; border: 0; border-radius: 0; }
+#bar #padsBtn svg { width: 16px; height: 16px; }
+@media (hover: hover) { #bar #padsBtn:hover { background-color: var(--text); color: var(--bg); opacity: 1; } }
+#bar #padsBtn:focus-visible { opacity: 1; }
+#viewport { position: relative; flex: 1; min-height: 0; background: #000; }
+#runner { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
+.veil { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; padding: 16px; background-color: var(--bg); background-image: linear-gradient(to right, var(--grid) 1px, transparent 1px), linear-gradient(to bottom, var(--grid) 1px, transparent 1px); background-size: 44px 44px; color: var(--text); }
+.box { display: flex; flex-direction: column; align-items: stretch; gap: 14px; width: min(380px, 100%); margin: 0; padding: 24px; text-align: center; overflow-wrap: anywhere; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 32px 80px rgba(0,0,0,.5); }
+#loadText { font-size: 11px; letter-spacing: .3em; text-transform: uppercase; }
+#loadText::after { content: ""; height: 2px; background: linear-gradient(var(--text), var(--text)) 0 0 / 40% 100% no-repeat, var(--line); animation: sweep 1s ease-in-out infinite alternate; }
+@keyframes sweep { from { background-position: 0 0, 0 0; } to { background-position: 100% 0, 0 0; } }
+.veil.soft { align-items: flex-end; background: transparent; pointer-events: none; }
+.veil.soft .box { width: auto; max-width: 100%; padding: 10px 18px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; box-shadow: none; }
+#queueVeil .muted { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; }
+#qpos { font-size: 64px; line-height: 1; font-variant-numeric: tabular-nums; }
+#qimgbox:empty { display: none; }
+#qimgbox img { display: block; width: 100%; max-height: 160px; object-fit: cover; border: 1px solid var(--line); }
+#vpad { position: absolute; inset: 0; z-index: 2; pointer-events: none; touch-action: none; user-select: none; -webkit-user-select: none; }
+#vpad > * { position: absolute; pointer-events: auto; touch-action: none; }
+#vpad .vb { width: 44px; height: 44px; min-height: 0; padding: 0; font-size: 13px; letter-spacing: 0; color: var(--text); background-color: color-mix(in srgb, var(--panel) 72%, transparent); border: 1px solid var(--strong); }
+#vpad .vb.sm { height: 30px; font-size: 10px; }
+#vpad .vb.on { background-color: var(--text); color: var(--bg); }
+.stick { width: 120px; height: 120px; border: 1px solid var(--strong); background: color-mix(in srgb, var(--panel) 50%, transparent); }
+.knob { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; background: color-mix(in srgb, var(--text) 60%, transparent); pointer-events: none; }
+#edge { position: absolute; top: 0; right: 0; width: 64px; height: 64px; z-index: 2; }
+@media (prefers-reduced-motion: reduce) { dialog[open]::backdrop, dialog.closing::backdrop, #loadText::after { animation: none; } }
+#boot-screen { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4rem; padding: 16px; background-color: var(--bg); background-image: linear-gradient(to right, var(--grid) 1px, transparent 1px), linear-gradient(to bottom, var(--grid) 1px, transparent 1px); background-size: 44px 44px; transition: opacity .5s ease, visibility .5s ease; }
+#boot-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+.ld-logo { width: 5.5rem; height: 5.5rem; overflow: visible; filter: drop-shadow(0 0 8px color-mix(in srgb, var(--text) 50%, transparent)); }
+.ld-core { transform-origin: 50px 50px; animation: ld-pulse 2.8s ease-in-out infinite; }
+@keyframes ld-pulse { 50% { transform: scale(1.12); } }
+.ld-word { font-size: .8rem; letter-spacing: .5em; text-transform: uppercase; margin-right: -.5em; }
+#ld-title { font-size: .72rem; opacity: .7; text-align: center; }
+#ld-title:empty { display: none; }
+.ld-bar { width: min(240px, 60vw); height: 1px; overflow: hidden; background: color-mix(in srgb, var(--text) 14%, transparent); }
+#ld-fill { width: 100%; height: 100%; transform: scaleX(0); transform-origin: left; background: var(--text); transition: transform .5s cubic-bezier(.22,1,.36,1); }
+#ld-status { font-size: .65rem; letter-spacing: .3em; text-transform: uppercase; opacity: .5; min-height: 1.2em; text-align: center; }
+#ld-count { font-size: .72rem; opacity: .45; min-height: 1em; max-width: min(560px, 86vw); text-align: center; overflow-wrap: anywhere; }
+#boot-screen.failed #ld-status { color: var(--bad); opacity: 1; }
+#boot-screen.failed #ld-count { opacity: 1; user-select: text; }
+#signin { display: flex; flex-direction: column; gap: 10px; }
+#signin label { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+#who:empty { display: none; }
+@media (prefers-reduced-motion: reduce) { .ld-core { animation: none; } }
+</style>
+<style>:is(button,[role="button"],[role="tab"],[role="option"],[role="menuitem"],input[type="button"],input[type="submit"],input[type="reset"],input[type="checkbox"],select,summary,a,#sg-x#sg-y),:is(button,[role="button"],[role="tab"],[role="option"],[role="menuitem"],input[type="button"],input[type="submit"],input[type="reset"],input[type="checkbox"],select,summary,a,#sg-x#sg-y)::before,:is(button,[role="button"],[role="tab"],[role="option"],[role="menuitem"],input[type="button"],input[type="submit"],input[type="reset"],input[type="checkbox"],select,summary,a,#sg-x#sg-y)::after,:is(button,[role="button"],[role="tab"],[role="option"],[role="menuitem"],input[type="button"],input[type="submit"],input[type="reset"],input[type="checkbox"],select,summary,a,#sg-x#sg-y) *:not(.cl-slide):not(.cl-hold),:is(button,[role="button"],[role="tab"],[role="option"],[role="menuitem"],input[type="button"],input[type="submit"],input[type="reset"],input[type="checkbox"],select,summary,a,#sg-x#sg-y) *::before,:is(button,[role="button"],[role="tab"],[role="option"],[role="menuitem"],input[type="button"],input[type="submit"],input[type="reset"],input[type="checkbox"],select,summary,a,#sg-x#sg-y) *::after{transition:none!important}</style>
+</head>
+<body>
+<script type="module">
+const BAD_KEY = "RC_BAD";
+const BAD_TTL_MS = 6 * 3600000;
+
+function createBadList({ storage, now = () => Date.now(), ttl = BAD_TTL_MS, key = (entry) => String(entry) } = {}) {
+  const box = () => {
+    try { return storage || globalThis.localStorage || null; } catch { return null; }
+  };
+  const read = () => {
+    const s = box();
+    if (!s) return {};
+    try {
+      const v = JSON.parse(s.getItem(BAD_KEY));
+      return v && typeof v === "object" && !Array.isArray(v) ? v : {};
+    } catch { return {}; }
+  };
+  const live = () => {
+    const t = now(), out = {};
+    for (const [k, ts] of Object.entries(read())) if (typeof ts === "number" && t - ts < ttl) out[k] = ts;
+    return out;
+  };
+  return {
+    has: (entry) => Object.hasOwn(live(), key(entry)),
+    add(entry) {
+      const s = box();
+      if (!s) return;
+      const v = live();
+      v[key(entry)] = now();
+      try { s.setItem(BAD_KEY, JSON.stringify(v)); } catch {}
+    },
+    clear() {
+      const s = box();
+      try { if (s) s.removeItem(BAD_KEY); } catch {}
+    },
+  };
+}
+
+const KSTUFF = "lotsacookie/kstuff";
+const STORAGE = "lightspeedsystems-inc/storage";
+const LIST_PATH = "Assets/json/wss.json";
+const jsd = (repo) => [
+  `https://cdn.jsdelivr.net/gh/${repo}@main/`,
+  `https://fastly.jsdelivr.net/gh/${repo}@main/`,
+  `https://gcore.jsdelivr.net/gh/${repo}@main/`,
+];
+const KSTUFF_MIRRORS = [...jsd(KSTUFF), `https://raw.githubusercontent.com/${KSTUFF}/main/`, `https://cdn.statically.io/gh/${KSTUFF}/main/`];
+const STORAGE_MIRRORS = [...jsd(STORAGE), `https://raw.githubusercontent.com/${STORAGE}/main/`, `https://rawcdn.githack.com/${STORAGE}/main/`, `https://cdn.statically.io/gh/${STORAGE}/main/`, ...jsd("TongSherbet/storage")];
+const BUILTIN = [
+  "cdn.northstreetumc.org", "cdn.vipersfutbol.com", "cdn.pcesc.org", "cdn.kcchallengevbc.com",
+  "cdn.slcbmooc.org", "cdn.topstargym.net", "cdn.goaplytexas.org", "cdn.clearfieldswimming.com",
+  "wss://athollcottage.com/connection/", "wss://api.personalloanonline.net/ws/",
+  "wss://kristenblackburnvolleyballcamps.com/socket/", "wss://southpadreislandkiteboarding.com/socket/",
+];
+const FALLBACK = "wss://api.personalloanonline.net/ws/";
+
+const HOST_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/i;
+const WSS_RE = /^wss:\/\/[a-z0-9.-]+(:\d{1,5})?(\/[\w\-./]*)?$/i;
+const isBackup = (e) => e.includes("://");
+const toWss = (e) => {
+  e = String(e || "").trim();
+  if (!e) return null;
+  const u = isBackup(e) ? e : `wss://${e}/`;
+  return u.endsWith("/") ? u : u + "/";
+};
+const bad = createBadList({ key: toWss });
+function decodeLoaderList(src, hostRe, wssRe, max, depth = 0) {
+  if (depth > 3 || typeof src !== 'string') return [];
+  if (/\b(location|href|document|top|parent|opener|history|tinyurl|import|fetch|XMLHttpRequest|WebSocket|cookie)\b|\bwindow\b|\bself\b/.test(src.replace(/"[^"\n]*"|'[^'\n]*'/g, '""'))) return [];
+  let code = null;
+  try {
+    const stub = new Proxy({}, { get: (_, k) => (a) => { if (code === null && typeof a === 'string') code = a; } });
+    new Function('globalThis', 'window', 'self', 'top', 'parent', 'document', 'location', src)(stub, stub, stub, stub, stub, stub, stub);
+  } catch {}
+  if (!code) return [];
+  const arrays = code.match(/\[(?:\s*,)*(?:\s*"[^"\\]{3,120}"\s*,?)+\s*\]/g) || [];
+  for (const arr of arrays) {
+    let vals;
+    try { vals = JSON.parse(arr.replace(/^\[(?:\s*,)+/, '[').replace(/,\s*\]$/, ']')); } catch { continue; }
+    const out = [];
+    for (const v of vals) {
+      const value = String(v).trim();
+      if ((hostRe.test(value) || wssRe.test(value)) && !out.includes(value)) out.push(value);
+      if (out.length >= max) break;
+    }
+    if (out.length >= 3 && out.length >= vals.length * 0.6) return out;
+  }
+  return decodeLoaderList(code, hostRe, wssRe, max, depth + 1);
+}
+
+function parseServerList(src, decode = (s) => decodeLoaderList(s, HOST_RE, WSS_RE, 32)) {
+  if (typeof src !== "string") return [];
+  const text = src.replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
+  const block = text.match(/serverList\s*=\s*\[([\s\S]*?)\]\s*[;,]/);
+  if (!block) return decode(src);
+  const item = /(["'])((?:\\.|(?!\1)[^\\])*)\1(\s*\.split\(\s*(?:""|'')\s*\)\s*\.reverse\(\)\s*\.join\(\s*(?:""|'')\s*\))?/g;
+  const out = [];
+  let m;
+  while ((m = item.exec(block[1]))) {
+    const value = (m[3] ? [...m[2]].reverse().join("") : m[2]).trim();
+    if ((HOST_RE.test(value) || WSS_RE.test(value)) && !out.includes(value)) out.push(value);
+    if (out.length >= 32) break;
+  }
+  return out;
+}
+function decodeInSandbox(src, ms = 4000) {
+  return new Promise((resolve) => {
+    const f = document.createElement("iframe");
+    f.sandbox = "allow-scripts";
+    f.style.display = "none";
+    const done = (v) => { clearTimeout(t); removeEventListener("message", on); f.remove(); resolve(v); };
+    const t = setTimeout(() => done([]), ms);
+    const on = (e) => { if (e.source === f.contentWindow && e.data && e.data.rcDecoded) done(e.data.list || []); };
+    addEventListener("message", on);
+    f.srcdoc = `<script>const decode=${decodeLoaderList.toString()};` +
+      `addEventListener("message",e=>{let l=[];try{l=decode(e.data.src,new RegExp(e.data.h,"i"),new RegExp(e.data.w,"i"),32)}catch{}` +
+      `parent.postMessage({rcDecoded:1,list:l},"*")});parent.postMessage({rcReady:1},"*")<\/script>`;
+    const ready = (e) => {
+      if (e.source !== f.contentWindow || !e.data || !e.data.rcReady) return;
+      removeEventListener("message", ready);
+      f.contentWindow.postMessage({ src, h: HOST_RE.source, w: WSS_RE.source }, "*");
+    };
+    addEventListener("message", ready);
+    document.body.append(f);
+  });
+}
+const parseInBrowser = async (src) => parseServerList(src, (s) => decodeInSandbox(s));
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+async function fetchWith(url, type, ms = 4000) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+  try {
+    const r = await fetch(url + (url.includes("?") ? "&" : "?") + "t=" + Date.now(), { cache: "no-store", signal: c.signal });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return await r[type]();
+  } finally { clearTimeout(t); }
+}
+const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const b64ToText = (b) => new TextDecoder().decode(Uint8Array.from(atob(b.trim()), (c) => c.charCodeAt(0)));
+function parseWispList(json) {
+  const b64 = Array.isArray(json) ? json.find((v) => typeof v === "string" && v.trim()) : json;
+  if (typeof b64 !== "string") return [];
+  let data;
+  try { data = JSON.parse(b64ToText(b64)); } catch { return []; }
+  const out = [];
+  (function walk(v) {
+    if (typeof v === "string" && /^wss:\/\//i.test(v.trim())) out.push(v.trim());
+    else if (Array.isArray(v)) v.forEach(walk);
+    else if (v && typeof v === "object") Object.values(v).forEach(walk);
+  })(data);
+  return [...new Set(out)];
+}
+async function fetchWispList(mirrors = KSTUFF_MIRRORS) {
+  try { return parseWispList(await Promise.any(mirrors.map((m) => fetchWith(m + LIST_PATH, "json", 5000)))); }
+  catch { return []; }
+}
+async function syncStorageList(mirrors = STORAGE_MIRRORS) {
+  const cached = store.get("RC_SYNC");
+  const cachedList = cached && Array.isArray(cached.list) ? cached.list.filter((u) => HOST_RE.test(u) || WSS_RE.test(u)) : [];
+  if (cachedList.length && Date.now() - (cached.ts || 0) < 3600000) return cachedList;
+  const failed = store.get("RC_SYNCF");
+  if (failed && Date.now() - (failed.ts || 0) < 600000) return cachedList;
+  for (const m of mirrors) {
+    try {
+      const list = await parseInBrowser(await fetchWith(m + "loader.js", "text", 3500));
+      if (!list.length) throw new Error("no servers in loader.js");
+      store.set("RC_SYNC", { ts: Date.now(), list });
+      return list;
+    } catch (e) { console.warn("[wisp] storage sync failed:", m, e && e.message || e); }
+  }
+  store.set("RC_SYNCF", { ts: Date.now() });
+  return cachedList;
+}
+function probeWisp(entry, timeoutMs = 3000) {
+  return new Promise((resolve) => {
+    let ws;
+    try { ws = new WebSocket(toWss(entry)); } catch { return resolve(null); }
+    ws.binaryType = "arraybuffer";
+    let connected = false, sentAt = 0;
+    const streamId = (Math.floor(Math.random() * 0xFFFFFFFE) + 1) >>> 0;
+    const finish = (ping) => { clearTimeout(timer); ws.onmessage = ws.onerror = ws.onclose = null; try { ws.close(); } catch {} resolve(ping); };
+    const timer = setTimeout(() => finish(null), timeoutMs);
+    ws.onmessage = (e) => {
+      if (!(e.data instanceof ArrayBuffer) || e.data.byteLength < 5) return;
+      const v = new DataView(e.data), type = v.getUint8(0), stream = v.getUint32(1, true);
+      if (!connected) {
+        if (type === 5 && stream === 0) ws.send(new Uint8Array([5, 0, 0, 0, 0, 2, 1]));
+        else if (type === 3 && stream === 0) {
+          connected = true;
+          const host = new TextEncoder().encode("127.0.0.1");
+          const buf = new ArrayBuffer(8 + host.length), dv = new DataView(buf);
+          dv.setUint8(0, 1); dv.setUint32(1, streamId, true); dv.setUint8(5, 1); dv.setUint16(6, 69, true);
+          new Uint8Array(buf).set(host, 8);
+          sentAt = performance.now();
+          ws.send(buf);
+        }
+        return;
+      }
+      if (stream === streamId) finish(Math.round(performance.now() - sentAt));
+    };
+    ws.onerror = ws.onclose = () => finish(null);
+  });
+}
+
+async function firstAlive(entries, say, label, waveSize = 6) {
+  const alive = [];
+  for (let i = 0; i < entries.length && !alive.length; i += waveSize) {
+    const wave = entries.slice(i, i + waveSize);
+    say(`${label} (${Math.min(i + waveSize, entries.length)}/${entries.length})…`);
+    const pings = await Promise.all(wave.map((e) => probeWisp(e)));
+    wave.forEach((e, j) => { if (pings[j] !== null) alive.push({ entry: e, ping: pings[j] }); });
+  }
+  return alive.sort((a, b) => a.ping - b.ping)[0] || null;
+}
+function provisionalWisp(network) {
+  const last = store.get("RC_LAST");
+  const url = toWss(last && last.entry && !bad.has(last.entry) ? last.entry : FALLBACK);
+  network.set_websocket(url);
+  return url;
+}
+async function pickWisp(network, say = () => {}, opts = {}) {
+  const budgetMs = opts.budgetMs || 15000;
+  const excluded = new Set((opts.exclude || []).map(toWss));
+  const allowed = (entry) => !excluded.has(toWss(entry));
+  const prefer = (list) => {
+    const ok = list.filter(allowed);
+    return [...ok.filter((e) => !bad.has(e)), ...ok.filter((e) => bad.has(e))];
+  };
+  const apply = (entry) => {
+    const url = toWss(entry);
+    network.set_websocket(url);
+    try { network.set_wisp_pool([url]); } catch {}
+    store.set("RC_LAST", { entry, ts: Date.now() });
+    return url;
+  };
+  const search = async () => {
+    const last = store.get("RC_LAST");
+    if (last && last.entry && allowed(last.entry) && !bad.has(last.entry) && Date.now() - last.ts < 600000 && (await probeWisp(last.entry)) !== null) return apply(last.entry);
+
+    say("Syncing wisp list…");
+    const synced = await syncStorageList(opts.storageBases ? [...opts.storageBases, ...STORAGE_MIRRORS.filter((m) => !opts.storageBases.includes(m))] : STORAGE_MIRRORS);
+    const all = prefer([...new Set([...synced, ...BUILTIN])]);
+    const primary = all.filter((e) => !isBackup(e));
+    const hit = await firstAlive(primary, say, "Testing wisp servers");
+    if (hit) return apply(hit.entry);
+
+    say("Trying backup wisps…");
+    const remote = await fetchWispList(opts.kstuffBases ? [...opts.kstuffBases, ...KSTUFF_MIRRORS.filter((m) => !opts.kstuffBases.includes(m))] : KSTUFF_MIRRORS);
+    const backups = prefer([...new Set([...all.filter(isBackup), FALLBACK, ...shuffle(remote.filter((u) => !all.includes(u))).slice(0, 16)])]);
+    const bhit = await firstAlive(backups, say, "Testing backup wisps");
+    if (bhit) return apply(bhit.entry);
+    return null;
+  };
+  const timeout = new Promise((r) => setTimeout(() => r(null), budgetMs));
+  try {
+    const url = await Promise.race([search(), timeout]);
+    if (url) return url;
+  } catch (e) { console.warn("[wisp] pick failed", e); }
+  console.warn("[wisp] no wisp validated, using fallback");
+  return apply([FALLBACK, ...BUILTIN.filter(isBackup)].find(allowed) || FALLBACK);
+}
+
+const DIST = "dist/sandstone.mjs";
+const BASES = [
+  "https://cdn.jsdelivr.net/gh/lotsacookie/Singuloxy@main/",
+  "https://fastly.jsdelivr.net/gh/lotsacookie/Singuloxy@main/",
+];
+
+const withTimeout = (p, ms, label) => { let t; return Promise.race([p, new Promise((_, rej) => { t = setTimeout(() => rej(new Error(label + " timed out")), ms); })]).finally(() => clearTimeout(t)); };
+
+async function loadSandstone(log) {
+  try { return await Promise.any(BASES.map((b) => withTimeout(import(b + DIST), 12000, "proxy script"))); }
+  catch { log("[proxy] CDN import failed, trying GitHub raw"); }
+  const r = await withTimeout(fetch("https://raw.githubusercontent.com/lotsacookie/Singuloxy/main/" + DIST), 12000, "GitHub raw");
+  const code = await r.text();
+  return import(URL.createObjectURL(new Blob([code], { type: "text/javascript" })));
+}
+
+let ready = null, state = null, rotating = null;
+async function verifyWisp(libcurl) {
+  const t0 = performance.now();
+  const r = await withTimeout(libcurl.fetch("https://www.raccoongame.com/favicon.ico", { method: "GET", redirect: "manual" }), 10000, "proxy check");
+  await withTimeout(r.text(), 8000, "proxy check");
+  return Math.round(performance.now() - t0);
+}
+async function connectWisp(st, say, log) {
+  for (let i = 0; i < 4; i++) {
+    const wisp = await pickWisp(st.network, say, { exclude: st.tried, budgetMs: 12000 });
+    say("Checking proxy…");
+    try { const ms = await verifyWisp(st.libcurl); log("[proxy] wisp", String(wisp), ms + "ms"); st.wisp = String(wisp); return; }
+    catch (e) { log("[proxy] wisp failed check", String(wisp), (e && e.message) || e); bad.add(wisp); st.tried.push(wisp); }
+  }
+  throw new Error("No working proxy found. Reload to try again.");
+}
+function getProxy({ log = () => {}, say = () => {} } = {}) {
+  return (ready ||= (async () => {
+    const t0 = Date.now(), say2 = (t) => say(t + " (" + Math.round((Date.now() - t0) / 1000) + "s)");
+    say2("Loading proxy…");
+    const sandstone = await loadSandstone(log);
+    provisionalWisp(sandstone.network);
+    for (let i = 0; i < 150 && !sandstone.libcurl.ready; i++) await new Promise((r) => setTimeout(r, 100));
+    if (!sandstone.libcurl.ready) throw new Error("libcurl did not load");
+    state = { libcurl: sandstone.libcurl, network: sandstone.network, wisp: "", tried: [] };
+    await connectWisp(state, say2, log);
+    return state;
+  })().catch((e) => { ready = null; throw e; }));
+}
+async function rotateProxy(log = () => {}, say = () => {}) {
+  if (!state) return getProxy({ log, say });
+  if (rotating) return rotating;
+  rotating = (async () => {
+    log("[proxy] switching wisp");
+    if (state.wisp) { bad.add(state.wisp); state.tried.push(state.wisp); }
+    if (state.tried.length > 6) state.tried.length = 0;
+    await connectWisp(state, say, log);
+    return state;
+  })().finally(() => { rotating = null; });
+  return rotating;
+}
+
+const REGION_KEY = "rc.region";
+const REGION_HOST = "frogiesarcade.win";
+const REGIONS = { default: "/tvv4up/", nyc: "/c0vsgo/", sv: "/0t425w/", stockholm: "/9dyy9e/", tokyo: "/fjmrut/", montreal: "/v1bmez/", singapore: "/tt198v/", telaviv: "/29pdos/" };
+const REGION_NAMES = { default: "Default", nyc: "New York City", sv: "Silicon Valley", stockholm: "Stockholm", tokyo: "Tokyo", montreal: "Montreal", singapore: "Singapore", telaviv: "Tel Aviv" };
+const regionUrlOf = (key) => (REGIONS[key] ? "wss://" + REGION_HOST + REGIONS[key] : null);
+const chosenRegion = () => { try { return regionUrlOf(localStorage.getItem(REGION_KEY)); } catch { return null; } };
+const EDGE_STATUS = new Set([429, 500, 502, 503, 504, 520, 521, 522, 523, 524, 525, 526]);
+const EDGE_BAD_TTL = 600000;
+const edge = { url: null, pinned: chosenRegion(), session: null, bad: {}, hunting: 0, realWS: null, depth: 0 };
+
+const regionsSupported = (lc) => !!(lc && lc.wisp && lc.wisp.WispWebSocket && lc.HTTPSession && lc.WebSocket && (lc.transport === "wisp" || (lc.transport && lc.transport.kEdge)));
+
+function edgeUse(url) {
+  if (edge.url === url) return;
+  const old = edge.session;
+  edge.session = null;
+  edge.url = url;
+  if (old) setTimeout(() => { try { old.close?.(); } catch {} }, 60000);
+}
+
+function regionSocket(lc, region, dest) {
+  if (!edge.realWS) edge.realWS = window.WebSocket;
+  const Native = window.WebSocket;
+  edge.depth++;
+  window.WebSocket = function (u, p) { return new lc.WebSocket(u, p); };
+  try { return new lc.wisp.WispWebSocket(region + dest); } finally { edge.depth--; window.WebSocket = Native; }
+}
+
+function edgeHook(lc) {
+  if (lc.transport && lc.transport.kEdge) return;
+  const Route = function (target) {
+    const text = String(target);
+    if (edge.depth > 0) {
+      const current = window.WebSocket;
+      window.WebSocket = edge.realWS || current;
+      try { return new lc.wisp.WispWebSocket(text); } finally { window.WebSocket = current; }
+    }
+    const dest = text.slice(text.lastIndexOf("/") + 1);
+    const host = dest.slice(0, dest.lastIndexOf(":"));
+    if (OWN_RE.test(host) && (edge.pinned || edge.hunting) && edge.url) return regionSocket(lc, edge.url, dest);
+    return new lc.wisp.WispWebSocket(text);
+  };
+  Route.kEdge = true;
+  lc.transport = Route;
+}
+
+function edgePick(avoid) {
+  const all = Object.keys(REGIONS).map(regionUrlOf);
+  if (avoid) edge.bad[avoid] = Date.now() + EDGE_BAD_TTL;
+  let pool = all.filter((u) => u !== avoid && !(edge.bad[u] > Date.now()));
+  if (!pool.length) { edge.bad = {}; pool = all.filter((u) => u !== avoid); }
+  const hit = pool[Math.floor(Math.random() * pool.length)];
+  edgeUse(hit);
+  log("[region] trying", hit);
+  return hit;
+}
+
+async function edgeFetch(lc, url, init, via, ms) {
+  edgeUse(via);
+  edgeHook(lc);
+  if (!edge.session) edge.session = new lc.HTTPSession({ enable_cookies: false });
+  return withTimeout(edge.session.fetch(url, init), ms, "Region");
+}
+
+async function edgeLaunch(lc, url, init) {
+  const deadline = Date.now() + 40000;
+  let lastErr = null, lastRes = null;
+  const attempt = async (run) => {
+    try {
+      const res = await run();
+      if (!EDGE_STATUS.has(res.status)) return res;
+      lastRes = res;
+    } catch (e) { lastErr = e; }
+    return null;
+  };
+  const first = await attempt(() => (edge.pinned ? edgeFetch(lc, url, init, edge.pinned, 12000) : withTimeout(lc.fetch(url, init), 20000, "Request")));
+  if (first) return first;
+  if (edge.pinned) edge.bad[edge.pinned] = Date.now() + EDGE_BAD_TTL;
+  edge.pinned = null;
+  edge.hunting++;
+  try {
+    let via = null;
+    for (let i = 0; i < Object.keys(REGIONS).length; i++) {
+      const left = deadline - Date.now();
+      if (left < 3000) break;
+      via = edgePick(via);
+      const res = await attempt(() => edgeFetch(lc, url, init, via, Math.min(12000, left)));
+      if (res) {
+        edge.pinned = via;
+        log("[region] keeping for this session", via);
+        return res;
+      }
+    }
+  } finally {
+    edge.hunting--;
+    if (!edge.hunting) edgeUse(edge.pinned);
+  }
+  if (lastRes) return lastRes;
+  throw lastErr || new Error("No region answered");
+}
+
+function siteFetch(lc, url, init) {
+  const u = new URL(url);
+  if (!OWN_RE.test(u.hostname) || !regionsSupported(lc)) return lc.fetch(url, init);
+  if (u.pathname === "/api/user/info") return edgeLaunch(lc, url, init);
+  if (edge.pinned) return edgeFetch(lc, url, init, edge.pinned, 40000);
+  return lc.fetch(url, init);
+}
+
+function setRegion(key) {
+  try { if (REGIONS[key]) localStorage.setItem(REGION_KEY, key); else localStorage.removeItem(REGION_KEY); } catch {}
+  edge.pinned = regionUrlOf(key);
+  edge.bad = {};
+  edgeUse(edge.pinned);
+}
+
+const BOOT_TOTAL = 9;
+const loader = {
+  launching: false,
+  cancel: null,
+  show(title, cancel = null) {
+    const el = $("boot-screen");
+    el.classList.remove("hidden", "failed");
+    $("ld-title").textContent = title || "";
+    $("ld-fill").style.transform = "scaleX(0)";
+    $("ld-status").textContent = "Loading";
+    $("ld-count").textContent = "";
+    this.cancel = cancel;
+    $("ld-cancel").hidden = !cancel;
+    $("ld-cancel").textContent = "Cancel";
+  },
+  step(i, total, text) {
+    $("ld-fill").style.transform = "scaleX(" + Math.min(i / total, 1) + ")";
+    if (text) $("ld-status").textContent = text;
+    $("ld-count").textContent = i + " / " + total;
+  },
+  fail(reason, back) {
+    const el = $("boot-screen");
+    el.classList.remove("hidden");
+    el.classList.add("failed");
+    $("ld-status").textContent = "Couldn't start the game";
+    $("ld-count").textContent = reason;
+    this.cancel = back;
+    $("ld-cancel").hidden = false;
+    $("ld-cancel").textContent = "Back";
+  },
+  hide() { this.cancel = null; $("boot-screen").classList.add("hidden"); },
+};
+function prog(i, text) {
+  if ($("boot-screen").classList.contains("hidden") && !loader.launching) return;
+  if ($("boot-screen").classList.contains("hidden")) $("boot-screen").classList.remove("hidden");
+  loader.step(i, loader.launching ? BOOT_TOTAL : 3, text);
+}
+
+const SITE = "https://www.raccoongame.com";
+const OWN_RE = /(^|\.)raccoongame\.com$/i;
+const JAR_KEY = "raccoon.jar";
+const SN_KEY = "raccoon.sn";
+const TOKEN_KEY = "raccoon.token";
+
+const stubs = new Map();
+function missing(id) {
+  if (!stubs.has(id)) {
+    console.warn("[raccoon] missing element #" + id);
+    const el = document.createElement("div");
+    el.hidden = true;
+    stubs.set(id, el);
+  }
+  return stubs.get(id);
+}
+const PAGE = `<div id="boot-screen">
+  <svg class="ld-logo" viewBox="24 24 52 52" aria-hidden="true"><g class="ld-core" fill="currentColor"><path d="M50.0 29.0 L51.7 45.8 L58.5 41.5 L54.2 48.3 L71.0 50.0 L54.2 51.7 L58.5 58.5 L51.7 54.2 L50.0 71.0 L48.3 54.2 L41.5 58.5 L45.8 51.7 L29.0 50.0 L45.8 48.3 L41.5 41.5 L48.3 45.8 Z"/></g></svg>
+  <div class="ld-word">Singularity</div>
+  <div id="ld-title"></div>
+  <div class="ld-bar"><div id="ld-fill"></div></div>
+  <div id="ld-status" aria-live="polite">Loading</div>
+  <div id="ld-count"></div>
+  <button id="ld-cancel" type="button" hidden>Cancel</button>
+</div>
+<main>
+  <p id="status">Starting…</p>
+  <div id="boot">
+    <button id="retry" hidden>Retry</button>
+    <button id="switch" hidden>Switch proxy</button>
+    <button id="signinBtn" hidden>Sign in</button>
+  </div>
+  <section id="catalog" hidden>
+    <form id="search">
+      <input id="query" type="search" placeholder="Search games">
+      <button type="submit">Search</button>
+      <button id="rewardsBtn" type="button" hidden>Rewards</button>
+      <button id="accountBtn" type="button">Account</button>
+      <span id="who" hidden></span>
+    </form>
+    <div id="labels"></div>
+    <div id="grid"></div>
+    <button id="more" hidden>Load more</button>
+  </section>
+</main>
+<section id="play" hidden>
+  <div id="edge"></div>
+  <div id="bar">
+    <span id="chips"><span id="chipFps"></span><span id="chipRtt"></span><span id="chipTime"></span></span>
+    <button id="padsBtn" type="button" title="Controls" aria-label="Controls"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+  </div>
+  <div id="viewport">
+    <div id="vpad" hidden></div>
+    <div id="hintVeil" class="veil soft" hidden><p class="box muted" id="hintText">Click the game to play. Esc releases the mouse.</p></div>
+    <div id="loadVeil" class="veil" hidden><p class="box" id="loadText"></p></div>
+    <div id="queueVeil" class="veil" hidden>
+      <div class="box">
+        <div id="qimgbox"></div>
+        <div class="muted">You are in the queue</div>
+        <div id="qpos">-</div>
+        <div class="muted" id="qinfo"></div>
+        <button id="qleave" type="button">Leave queue</button>
+      </div>
+    </div>
+  </div>
+</section>
+<dialog id="account">
+  <h2><span>Account</span></h2>
+  <form id="signin">
+    <input id="email" type="email" placeholder="Email" autocomplete="username" required>
+    <input id="password" type="password" placeholder="Password" autocomplete="current-password" required>
+    <label for="region">Region</label>
+    <select id="region"></select>
+    <p id="amsg"></p>
+    <div class="row">
+      <button type="submit" class="primary">Sign in</button>
+      <button id="signout" type="button">Sign out</button>
+      <button id="aclose" type="button">Close</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="detail">
+  <h2><span id="title"></span></h2>
+  <div id="shots"></div>
+  <p id="about"></p>
+  <div class="row">
+    <button id="playBtn" class="primary" disabled>Play</button>
+    <button id="close">Close</button>
+  </div>
+</dialog>
+<dialog id="rewards">
+  <h2>Rewards <span id="coins"></span></h2>
+  <div class="row">
+    <button id="claimAll" class="primary" type="button">Claim everything</button>
+    <button id="checkIn" type="button">Check in</button>
+  </div>
+  <p id="rmsg"></p>
+  <div id="week"></div>
+  <div class="row">
+    <input id="nick" maxlength="20" placeholder="Nickname (blank = random)">
+    <button id="setNick" type="button">Set</button>
+  </div>
+  <div class="tabs">
+    <button data-rt="1" type="button">Daily</button>
+    <button data-rt="2" type="button">Main tasks</button>
+    <button data-rt="3" type="button">Gifts</button>
+  </div>
+  <div id="rlist"></div>
+  <div class="row">
+    <button id="rrefresh" type="button">Refresh</button>
+    <button id="rclose" type="button">Close</button>
+  </div>
+</dialog>
+<dialog id="controls">
+  <h2>Controls</h2>
+  <label>Mouse <select id="mouseMode"><option value="2">Captured (locks the cursor)</option><option value="0">Free (cursor visible)</option></select></label>
+  <label class="sens">Mouse sensitivity <span id="sensVal">1.0x</span><input id="sens" type="range" min="0.1" max="5" step="0.1" value="1"></label>
+  <label>Toggle right-click (tap with two fingers to hold, again to release) <input id="rToggle" type="checkbox"></label>
+  <label>Capture keyboard in fullscreen <input id="kbLock" type="checkbox"></label>
+  <label>On-screen gamepad <input id="vpadOn" type="checkbox"></label>
+  <label>Stream quality (Speed is the lowest delay) <select id="grade"><option value="6">Speed</option><option value="7">Standard</option></select></label>
+  <label>Controller vibration <input id="vibOn" type="checkbox"></label>
+  <label>Relay-only video, next game <input id="relayOn" type="checkbox"></label>
+  <p id="pads"></p>
+  <div class="row">
+    <button id="restart" type="button">Restart game</button>
+    <button id="closeControls" type="button">Close</button>
+  </div>
+</dialog>`;
+document.body.insertAdjacentHTML("afterbegin", PAGE);
+const parts = Array.from(document.body.querySelectorAll("*")).filter((el) => !el.closest("script")).map((el) => ({ el, id: el.id, home: el.parentNode, next: el.nextElementSibling }));
+const byId = new Map(parts.filter((p) => p.id).map((p) => [p.id, p.el]));
+function heal() {
+  for (const { el, id, home, next } of parts) {
+    if (id && el.id !== id) el.id = id;
+    if (el.isConnected) continue;
+    console.warn("[raccoon] restored " + (id ? "#" + id : el.tagName.toLowerCase()));
+    home.insertBefore(el, next && next.parentNode === home ? next : null);
+  }
+}
+function $(id) {
+  const el = byId.get(id);
+  if (!el) return document.getElementById(id) || missing(id);
+  if (!el.isConnected || el.id !== id) heal();
+  return el;
+}
+function genieFrames(W, H, ox, oy, count = 44, rows = 32) {
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smooth = (t) => t * t * (3 - 2 * t);
+  const inOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const D = 0.7, frames = [];
+  for (let i = 0; i < count; i++) {
+    const t = i / (count - 1), T = inOut(t), E = smooth(clamp(T)), sc = lerp(0.14, 1, E);
+    const ax = lerp(ox, W / 2, E), ay = lerp(oy, H, E);
+    const left = [], right = [];
+    for (let r = 0; r <= rows; r++) {
+      const v = r / rows, p = clamp(T * (1 + D) - v * D), ey = smooth(p), ex = Math.pow(smooth(p), 1.35);
+      const y = lerp(H, v * H, ey), half = (W / 2) * ex + 1.5 * (1 - ex);
+      left.push((W / 2 - half).toFixed(1) + "px " + y.toFixed(1) + "px");
+      right.push((W / 2 + half).toFixed(1) + "px " + y.toFixed(1) + "px");
+    }
+    frames.push({
+      transform: "translate(" + (ax - sc * W / 2).toFixed(1) + "px, " + (ay - sc * H).toFixed(1) + "px) scale(" + sc.toFixed(4) + ")",
+      clipPath: "polygon(" + left.concat(right.reverse()).join(",") + ")",
+      opacity: clamp(t / 0.12),
+      offset: t
+    });
+  }
+  return frames;
+}
+const genieLast = { x: null, y: null, t: 0 }, genieFrom = new WeakMap();
+document.addEventListener("pointerdown", (e) => {
+  const b = e.target.closest && e.target.closest("button, a, [onclick]");
+  const r = b && b.getBoundingClientRect();
+  genieLast.x = r ? r.left + r.width / 2 : e.clientX; genieLast.y = r ? r.top + r.height / 2 : e.clientY; genieLast.t = Date.now();
+}, true);
+function genie(el, opening) {
+  if (!el.animate || el.classList.contains("flat") || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return null;
+  const W = el.offsetWidth, H = el.offsetHeight;
+  if (!W || !H) return null;
+  el.getAnimations().forEach((a) => a.cancel());
+  const r = el.getBoundingClientRect();
+  if (opening) genieFrom.set(el, genieLast.x != null && Date.now() - genieLast.t < 1500 ? { x: genieLast.x, y: genieLast.y } : null);
+  const o = genieFrom.get(el);
+  let frames = genieFrames(W, H, o ? o.x - r.left : W / 2, o ? o.y - r.top : H + 60);
+  if (!opening) frames = frames.reverse().map((f, i, a) => ({ ...f, offset: i / (a.length - 1) }));
+  el.style.transformOrigin = "0 0";
+  const anim = el.animate(frames, { duration: opening ? 720 : 440, easing: "linear", fill: opening ? "none" : "forwards" });
+  if (opening) anim.onfinish = () => { el.style.transformOrigin = ""; };
+  return anim;
+}
+function openModal(id) {
+  heal();
+  const el = $(id);
+  const reopen = !!el._closeTok;
+  if (reopen) { el._closeTok = null; el.classList.remove("closing"); }
+  if (typeof el.showModal === "function") {
+    try { const was = el.open; if (!was) el.showModal(); if (!was || reopen) genie(el, true); return; } catch (e) { console.warn("[raccoon] showModal failed", e); }
+  }
+  el.classList.add("flat");
+  el.setAttribute("open", "");
+}
+function closeNow(el) {
+  if (!el.classList.contains("flat") && typeof el.close === "function") return el.close();
+  if (!el.hasAttribute("open")) return;
+  el.classList.remove("flat");
+  el.removeAttribute("open");
+  el.dispatchEvent(new Event("close"));
+}
+function closeModal(id, instant) {
+  const el = $(id);
+  if (el._closeTok) { if (!instant) return; el._closeTok = null; el.classList.remove("closing"); el.getAnimations().forEach((a) => a.cancel()); el.style.transformOrigin = ""; return closeNow(el); }
+  if (!(el.open || el.hasAttribute("open"))) return closeNow(el);
+  const anim = instant ? null : genie(el, false);
+  if (!anim) return closeNow(el);
+  const tok = el._closeTok = {};
+  el.classList.add("closing");
+  const done = () => {
+    if (el._closeTok !== tok) return;
+    el._closeTok = null; el.classList.remove("closing");
+    closeNow(el);
+    el.getAnimations().forEach((a) => a.cancel());
+    el.style.transformOrigin = "";
+  };
+  anim.onfinish = done; anim.oncancel = done;
+}
+document.addEventListener("cancel", (e) => {
+  const d = e.target;
+  if (d && d.tagName === "DIALOG" && d.id) { e.preventDefault(); closeModal(d.id); }
+}, true);
+const log = (...a) => console.log(...a);
+const say = (text, bad = false) => { $("status").textContent = text; $("status").classList.toggle("bad", bad); };
+
+let jar = (() => {
+  const v = store.get(JAR_KEY);
+  return Array.isArray(v) ? v.filter((c) => c && c.name && c.domain) : [];
+})();
+let token = store.get(TOKEN_KEY) || "";
+
+const hex = (n) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => b.toString(16).padStart(2, "0")).join("");
+const sn = store.get(SN_KEY) || hex(16);
+store.set(SN_KEY, sn);
+
+const matching = (host) => jar.filter((c) => host === c.domain || host.endsWith("." + c.domain));
+
+function absorb(url, r) {
+  const host = new URL(url).hostname;
+  let lines = Array.isArray(r.raw_headers) ? r.raw_headers.filter(([k]) => /^set-cookie$/i.test(k)).map(([, v]) => v) : [];
+  if (!lines.length) {
+    const v = r.headers.get("set-cookie");
+    if (v) lines = v.split(/,(?=\s*[^;,=\s]+=)/);
+  }
+  for (const line of lines) {
+    const parts = line.split(";").map((p) => p.trim());
+    const eq = parts[0].indexOf("=");
+    if (eq < 1) continue;
+    const name = parts[0].slice(0, eq), value = parts[0].slice(eq + 1);
+    let domain = host, expired = false;
+    for (const p of parts.slice(1)) {
+      const [k, v = ""] = p.split("=");
+      const key = k.toLowerCase();
+      if (key === "domain" && v) {
+        const d = v.replace(/^\./, "").toLowerCase();
+        if (host === d || host.endsWith("." + d)) domain = d;
+      }
+      if (key === "max-age" && Number(v) <= 0) expired = true;
+      if (key === "expires" && Date.parse(v) < Date.now()) expired = true;
+    }
+    jar = jar.filter((c) => c.name !== name || c.domain !== domain);
+    if (!expired && value) jar.push({ name, value, domain });
+  }
+  if (lines.length) store.set(JAR_KEY, jar);
+}
+
+function md5(text) {
+  const bytes = new TextEncoder().encode(text);
+  const words = new Uint32Array((((bytes.length + 8) >> 6) + 1) * 16);
+  bytes.forEach((b, i) => { words[i >> 2] |= b << (i % 4 * 8); });
+  words[bytes.length >> 2] |= 128 << (bytes.length % 4 * 8);
+  words[words.length - 2] = bytes.length * 8;
+  const shifts = [7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21];
+  let h = [0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476];
+  for (let o = 0; o < words.length; o += 16) {
+    let [a, b, c, d] = h;
+    for (let i = 0; i < 64; i++) {
+      const round = i >> 4;
+      const f = [(b & c) | (~b & d), (d & b) | (~d & c), b ^ c ^ d, c ^ (b | ~d)][round];
+      const g = [i, 5 * i + 1, 3 * i + 5, 7 * i][round] % 16;
+      const sum = (a + f + words[o + g] + Math.floor(Math.abs(Math.sin(i + 1)) * 4294967296)) | 0;
+      const s = shifts[round * 4 + i % 4];
+      [a, d, c, b] = [d, c, b, (b + ((sum << s) | (sum >>> (32 - s)))) | 0];
+    }
+    h = [(h[0] + a) | 0, (h[1] + b) | 0, (h[2] + c) | 0, (h[3] + d) | 0];
+  }
+  return h.map((v) => [0, 8, 16, 24].map((s) => ((v >>> s) & 255).toString(16).padStart(2, "0")).join("")).join("");
+}
+
+function apiDecode(raw) {
+  const text = decodeURIComponent(raw);
+  const keya = md5(md5("sn,os,model"));
+  const key = keya + md5(keya + text.slice(0, 8));
+  const data = Uint8Array.from(atob(text.slice(8)), (c) => c.charCodeAt(0));
+  const box = Array.from({ length: 256 }, (_, i) => i);
+  for (let i = 0, j = 0; i < 256; i++) {
+    j = (j + box[i] + key.charCodeAt(i % key.length)) % 256;
+    [box[i], box[j]] = [box[j], box[i]];
+  }
+  for (let i = 0, a = 0, j = 0; i < data.length; i++) {
+    a = (a + 1) % 256;
+    j = (j + box[a]) % 256;
+    [box[a], box[j]] = [box[j], box[a]];
+    data[i] ^= box[(box[a] + box[j]) % 256];
+  }
+  const body = new TextDecoder().decode(data.slice(26));
+  return decodeURIComponent(body.replace(/\+/g, " "));
+}
+
+async function request(url, init) {
+  const once = async () => {
+    const { libcurl } = await getProxy({ log, say });
+    const headers = { ...init.headers };
+    const host = new URL(url).hostname;
+    if (OWN_RE.test(host)) {
+      const cookie = matching(host).map((c) => c.name + "=" + c.value).join("; ");
+      if (cookie) headers.Cookie = cookie;
+    }
+    const r = await withTimeout(siteFetch(libcurl, url, { ...init, headers, redirect: "manual" }), 45000, "Request");
+    absorb(url, r);
+    return r;
+  };
+  try {
+    return await once();
+  } catch (e) {
+    if (!/error code (6|7|35)\b/.test(String((e && e.message) || e))) throw e;
+    await rotateProxy(log, say);
+    return once();
+  }
+}
+
+async function api(path, data = {}, method = "POST") {
+  const fields = new URLSearchParams({
+    sn,
+    model: "Chrome",
+    version_code: "1",
+    version_name: "1.0.0",
+    device_name: "RaccoonCloud",
+    os: "web",
+    manufacturer: "web",
+    user_token: token,
+    ...data,
+  });
+  const get = method === "GET";
+  const r = await request(SITE + path + (get ? "?" + fields + "&t=" + Date.now() : ""), {
+    method,
+    ...(get ? {} : { body: fields.toString() }),
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "Accept": "application/json, text/javascript, */*; q=0.01",
+      "X-Requested-With": "XMLHttpRequest",
+      "User-Agent": navigator.userAgent,
+      "Origin": SITE,
+      "Referer": SITE + (path.startsWith("/users/") ? "/login" : "/"),
+    },
+  });
+  const text = await withTimeout(r.text(), 30000, "Response");
+  try {
+    const out = JSON.parse(/octet-stream/i.test(r.headers.get("content-type") || "") ? apiDecode(text) : text);
+    if (/^\/(jyapi|userGame)\//.test(path) && !/^20[01]$/.test(String(out && out.status))) console.warn("[api] " + path + " answered status " + (out && out.status) + " " + ((out && out.msg) || ""));
+    return out;
+  } catch {
+    throw new Error("The site answered " + path + " with HTTP " + r.status + " instead of data");
+  }
+}
+
+const problem = (res, fallback) => new Error((res && res.msg) || fallback + " (status " + (res && res.status) + ")");
+
+function setToken(value) {
+  token = value || "";
+  store.set(TOKEN_KEY, token);
+}
+
+const sessionLogin = { token: "", jar: null };
+function rememberLogin() { if (token) sessionLogin.token = token; if (jar.length) sessionLogin.jar = jar.map((c) => ({ ...c })); }
+function restoreLogin() {
+  if (!token && sessionLogin.token) setToken(sessionLogin.token);
+  if (!jar.length && sessionLogin.jar) { jar = sessionLogin.jar.map((c) => ({ ...c })); store.set(JAR_KEY, jar); }
+}
+
+async function session() {
+  const cookie = matching(new URL(SITE).hostname).find((c) => c.name === "as_user_token" || c.name === "roaming_tool_token");
+  if (!token && cookie) setToken(decodeURIComponent(cookie.value));
+  rememberLogin();
+  let res = null;
+  for (let attempt = 0; ; attempt++) {
+    try { res = await api("/api/user/info"); break; }
+    catch (e) {
+      if (attempt >= 5 || !/HTTP (429|5\d\d) /.test(String(e && e.message))) throw e;
+      log("[session] user/info failed (" + e.message + "), retrying with the same login, try " + (attempt + 2));
+      restoreLogin();
+      await new Promise((r) => setTimeout(r, 800));
+    }
+  }
+  if (Number(res.status) !== 200 || !res.data || !res.data.user_info) return null;
+  if (res.data.user_info.user_token) setToken(res.data.user_info.user_token);
+  return res.data.user_info;
+}
+
+function show(view) {
+  $("catalog").hidden = view !== "catalog";
+  $("rewardsBtn").hidden = view !== "catalog";
+  if (view !== "catalog") $("who").textContent = "";
+}
+
+let loginNeeded = false;
+function openAccount(message = "") {
+  const saved = creds.get();
+  $("email").value = saved ? saved.email : "";
+  $("password").value = "";
+  $("amsg").textContent = message;
+  $("signout").hidden = !saved && !token;
+  openModal("account");
+}
+function needLogin(message = "") {
+  loginNeeded = true;
+  show("");
+  loader.launching = false;
+  loader.hide();
+  say(message || "Sign in to play.", !!message);
+  $("signinBtn").hidden = false;
+  openAccount(message);
+}
+
+let page = 1, label = "", query = "", total = 0, turn = 0;
+
+function picture(src, alt) {
+  const img = document.createElement("img");
+  img.alt = alt;
+  img.loading = "lazy";
+  img.referrerPolicy = "no-referrer";
+  let url;
+  if (!src) return img;
+  try { url = new URL(src, SITE + "/").href; } catch { return img; }
+  const viaProxy = async () => {
+    try {
+      const r = await request(url, { method: "GET", headers: { Referer: SITE + "/" } });
+      if (r.ok) img.src = URL.createObjectURL(await r.blob());
+    } catch {}
+  };
+  img.addEventListener("error", viaProxy, { once: true });
+  img.src = url;
+  return img;
+}
+
+const GAMES_KEY = "sc_raccoon_games_v1";
+let library = [];
+function readLibrary() {
+  try {
+    const c = JSON.parse(localStorage.getItem(GAMES_KEY) || "null");
+    return c && Array.isArray(c.games) ? c.games : [];
+  } catch { return []; }
+}
+async function seedLibrary() {
+  library = readLibrary();
+  if (library.length) return;
+  try {
+    const r = await fetch("catalog.json");
+    const c = r.ok ? await r.json() : null;
+    if (c && Array.isArray(c.games) && !library.length) library = c.games;
+  } catch (e) { log("[library] bundled catalog failed", e); }
+}
+function gameCard(game) {
+  const card = document.createElement("button");
+  card.className = "card";
+  const name = document.createElement("span");
+  name.textContent = game.game_name;
+  card.append(picture(game.game_main_img, ""), name);
+  card.addEventListener("click", () => openGame(game));
+  return card;
+}
+function renderLibrary(reset) {
+  const wanted = query.toLowerCase();
+  const list = library.filter((g) => g.name.toLowerCase().includes(wanted));
+  if (reset) { page = 1; $("grid").replaceChildren(); }
+  const from = (page - 1) * 24;
+  for (const g of list.slice(from, from + 24)) $("grid").append(gameCard({ id: g.id, game_name: g.name, game_main_img: g.icon, game_key: g.key }));
+  page++;
+  $("more").hidden = $("grid").children.length >= list.length;
+  say(list.length ? "" : "No games found.");
+}
+
+async function loadGames(reset) {
+  const mine = ++turn;
+  if (!label && library.length) return renderLibrary(reset);
+  if (reset) {
+    page = 1;
+    $("grid").replaceChildren();
+  }
+  $("more").hidden = true;
+  say("Loading games…");
+  try {
+    const res = await api("/game/gameList", { page, page_size: 24, label_name: label, game_name: query, platform: 3 });
+    if (mine !== turn) return;
+    const list = res.data && res.data.data;
+    if (Number(res.status) !== 200 || !Array.isArray(list)) throw problem(res, "Could not load games");
+    total = Number(res.data.total) || 0;
+    for (const game of list) $("grid").append(gameCard(game));
+    page++;
+    $("more").hidden = !list.length || $("grid").children.length >= total;
+    say($("grid").children.length ? "" : "No games found.");
+  } catch (e) {
+    if (mine !== turn) return;
+    say(e.message, true);
+    $("more").hidden = false;
+  }
+}
+
+async function loadLabels() {
+  try {
+    const res = await api("/game/labels");
+    const names = Array.isArray(res.data) ? res.data.map((t) => t.label_name).filter(Boolean) : [];
+    $("labels").replaceChildren(...["", ...names].map((name) => {
+      const b = document.createElement("button");
+      b.textContent = name || "All";
+      b.classList.toggle("on", name === label);
+      b.addEventListener("click", () => {
+        label = name;
+        for (const other of $("labels").children) other.classList.toggle("on", other === b);
+        loadGames(true);
+      });
+      return b;
+    }));
+  } catch (e) {
+    log("[labels] failed", e);
+  }
+}
+
+let opened = 0;
+async function openGame(game) {
+  const mine = ++opened;
+  picked = { game, key: game.game_key || "" };
+  $("playBtn").disabled = true;
+  $("title").textContent = game.game_name;
+  $("shots").replaceChildren();
+  $("about").textContent = "Loading…";
+  openModal("detail");
+  try {
+    const res = await api("/pages/gameDetail", { gid: game.id });
+    if (mine !== opened) return;
+    if (Number(res.status) !== 200 || !res.data) throw problem(res, "Could not load this game");
+    picked.key = picked.key || res.data.game_key || "";
+    $("playBtn").disabled = !picked.key;
+    const intro = String(res.data.game_introduce || "").replace(/<br\s*\/?>|<\/(p|div)>/gi, "\n");
+    $("about").textContent = new DOMParser().parseFromString(intro, "text/html").body.textContent.trim() || "No description.";
+    const shots = (res.data.has_game_imgs || []).map((s) => typeof s === "string" ? s : Object.values(s || {}).find((v) => typeof v === "string" && /^(https?:)?\/|\.(png|jpe?g|webp|gif)/i.test(v))).filter(Boolean);
+    $("shots").replaceChildren(...shots.map((s) => picture(s, "Screenshot")));
+  } catch (e) {
+    if (mine === opened) $("about").textContent = e.message;
+  }
+}
+
+function enter(user) {
+  loginNeeded = false;
+  $("signinBtn").hidden = true;
+  loader.hide();
+  show("catalog");
+  $("who").textContent = user.nickname || "";
+  label = "";
+  query = "";
+  $("query").value = "";
+  loadLabels();
+  loadGames(true);
+  resumeQueue();
+  rewardsStart();
+  harvest().catch((e) => log("[library] game list failed", e));
+}
+
+async function start() {
+  show("");
+  loginNeeded = false;
+  $("retry").hidden = $("switch").hidden = $("signinBtn").hidden = true;
+  loader.launching = false;
+  loader.show("");
+  prog(1, "Connecting to the net hub");
+  try {
+    await Promise.all([getProxy({ log, say }), seedLibrary()]);
+    prog(2, "Signing in");
+    say("Signing in…");
+    const saved = creds.get();
+    let user = await session();
+    if (!user && saved) {
+      try { user = await loginWith(saved.email, saved.password); }
+      catch (e) {
+        if (!e.rejected) throw e;
+        return needLogin(e.message);
+      }
+    }
+    if (user) { prog(3, "Ready"); return enter(user); }
+    needLogin();
+  } catch (e) {
+    loader.hide();
+    say(e.message, true);
+    $("retry").hidden = $("switch").hidden = false;
+    window.__rcLog("error", "[boot] " + e.message);
+  }
+}
+
+function launch(game) {
+  loader.launching = true;
+  loader.show(game.game_name || "Game", () => stopPlay(""));
+  loader.step(1, BOOT_TOTAL, "Connecting to the net hub");
+}
+
+const device = () => ({ os: "pc", device_name: "RaccoonCloud", model: (navigator.userAgent.match(/(?:Edg|Firefox|Chrome|Version)\/[\d.]+/) || ["Chrome"])[0] });
+
+$("search").addEventListener("submit", (e) => {
+  e.preventDefault();
+  query = $("query").value.trim();
+  loadGames(true);
+});
+$("more").addEventListener("click", () => loadGames(false));
+$("close").addEventListener("click", () => closeModal("detail"));
+$("retry").addEventListener("click", start);
+$("accountBtn").addEventListener("click", () => openAccount());
+$("signinBtn").addEventListener("click", () => openAccount());
+$("aclose").addEventListener("click", () => closeModal("account"));
+$("ld-cancel").addEventListener("click", () => { const run = loader.cancel; loader.launching = false; loader.hide(); if (run) run(); });
+$("region").replaceChildren(new Option("Auto", ""), ...Object.keys(REGIONS).map((k) => new Option(REGION_NAMES[k], k)));
+try { $("region").value = localStorage.getItem(REGION_KEY) || ""; } catch {}
+$("region").addEventListener("change", () => setRegion($("region").value));
+$("signin").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const email = $("email").value.trim(), password = $("password").value;
+  $("amsg").textContent = "Signing in…";
+  try {
+    await getProxy({ log, say });
+    creds.adopt({ email, password });
+    const user = await loginWith(email, password);
+    closeModal("account", true);
+    enter(user);
+  } catch (err) { $("amsg").textContent = err.message; }
+});
+$("signout").addEventListener("click", () => {
+  for (const k of [CREDS_KEY, OWNER_KEY, JAR_KEY, TOKEN_KEY]) { try { localStorage.removeItem(k); } catch {} }
+  jar = [];
+  token = "";
+  sessionLogin.token = "";
+  sessionLogin.jar = null;
+  closeModal("account", true);
+  needLogin();
+});
+$("switch").addEventListener("click", async () => {
+  $("retry").hidden = $("switch").hidden = true;
+  try { await rotateProxy(log, say); } catch {}
+  start();
+});
+
+
+const CREDS_KEY = "raccoon.creds";
+const OWNER_KEY = "raccoon.owner";
+const creds = {
+  get() { const v = store.get(CREDS_KEY); return v && v.email && v.password ? v : null; },
+  adopt(account) {
+    if (store.get(OWNER_KEY) !== account.email) {
+      jar = [];
+      store.set(JAR_KEY, jar);
+      setToken("");
+    }
+    store.set(CREDS_KEY, account);
+  },
+};
+
+async function loginWith(email, password) {
+  setToken("");
+  jar = jar.filter((c) => c.name !== "as_user_token" && c.name !== "roaming_tool_token");
+  const res = await api("/users/emailLogin", { ...device(), email, password });
+  if (Number(res.status) !== 200) {
+    const e = problem(res, "Sign in failed");
+    e.rejected = true;
+    throw e;
+  }
+  const user = await session();
+  if (!user) throw new Error("The site accepted the sign in but did not return a session.");
+  store.set(OWNER_KEY, email);
+  return user;
+}
+
+const rw = { gold: null, signed: false, week: [], tasks: { 1: [], 2: [] }, actives: 0, stages: [], gifts: {}, tab: 1, busy: false };
+const ok = (r) => r && Number(r.status) === 200;
+
+function goodsText(list) {
+  if (!Array.isArray(list)) return "";
+  return list.map((g) => {
+    if (!g) return "";
+    if (g.type === 1) return g.goods + " coins";
+    if (g.type === 2) return g.goods + " activity";
+    if (g.type === 4 || g.type === 5) return g.goods + " min";
+    return (g.goods_name || "reward") + (g.num ? " x" + g.num : "");
+  }).filter(Boolean).join(", ");
+}
+
+function paintBalance() {
+  const text = rw.gold == null ? "" : rw.gold + " coins";
+  $("coins").textContent = text;
+  $("rewardsBtn").textContent = text ? "Rewards · " + text : "Rewards";
+}
+
+async function loadWeek() {
+  const r = await api("/api/sign/week");
+  if (!ok(r) || !r.data) return;
+  rw.gold = r.data.gold;
+  rw.signed = !!r.data.is_done;
+  rw.week = Object.values(r.data.list || {}).map((v) => Array.isArray(v) && v.some((x) => x && x.has_done));
+  paintBalance();
+}
+
+async function loadTasks(type) {
+  const r = await api("/api/task/list", { type });
+  rw.tasks[type] = ok(r) && Array.isArray(r.data) ? r.data : [];
+}
+
+async function loadActives() {
+  const r = await api("/api/actives/week");
+  if (!ok(r) || !r.data) return;
+  rw.actives = Number(r.data.actives) || 0;
+  rw.stages = (Array.isArray(r.data.stage_list) ? r.data.stage_list : []).map(Number);
+  rw.gifts = r.data.list && typeof r.data.list === "object" ? r.data.list : {};
+}
+
+const refreshRewards = () => Promise.all([loadWeek(), loadTasks(1), loadTasks(2), loadActives()]).then(renderRewards);
+
+async function doCheckIn() {
+  const r = await api("/api/sign/signIn");
+  if (ok(r)) return "Checked in" + (goodsText(r.data) ? ": " + goodsText(r.data) : "");
+  if (Number(r.status) === 4602) return "Already checked in today";
+  throw problem(r, "Check-in failed");
+}
+
+const isNickTask = (t) => /nick|昵称/i.test(String(t.task_key) + " " + String(t.name));
+
+async function autoNickname() {
+  const t = [...rw.tasks[1], ...rw.tasks[2]].find(isNickTask);
+  if (!t || t.has_done) return null;
+  const name = $("nick").value.trim() || "Raccoon" + Math.floor(1000 + Math.random() * 9000);
+  const r = await api("/api/user/modifyUser", { nickname: name });
+  if (!ok(r)) throw problem(r, "Could not set the nickname");
+  $("who").textContent = name;
+  $("nick").value = "";
+  await sleep(1500);
+  await Promise.all([loadTasks(1), loadTasks(2)]);
+  return "Nickname set to " + name;
+}
+
+const taskDone = (t) => t.has_done && Number(t.has_done.status) === 1;
+const giftOf = (stage) => (Array.isArray(rw.gifts[stage]) ? rw.gifts[stage][0] : null);
+const giftReady = (stage) => { const g = giftOf(stage); return !!g && !g.has_done && stage <= rw.actives; };
+
+async function claimTask(t) {
+  const r = await api("/api/task/award", { task_key: t.task_key });
+  if (!ok(r)) throw problem(r, "Could not claim " + t.name);
+  return "Claimed " + t.name;
+}
+
+async function claimGift(stage) {
+  const g = giftOf(stage);
+  const r = await api("/api/actives/award", { award_id: g.id });
+  if (!ok(r)) throw problem(r, "Could not claim the " + stage + " gift");
+  return "Claimed gift " + stage;
+}
+
+function rmsg(text) { $("rmsg").textContent = text; }
+
+async function claimAll() {
+  if (rw.busy) return [];
+  rw.busy = true;
+  renderRewards();
+  const out = [];
+  const step = async (fn) => { try { const m = await fn(); if (m) out.push(m); } catch (e) { out.push(e.message); } };
+  try {
+    await step(doCheckIn);
+    await Promise.all([loadTasks(1), loadTasks(2)]);
+    await step(autoNickname);
+    for (const type of [1, 2]) {
+      for (const t of rw.tasks[type]) if (taskDone(t)) await step(() => claimTask(t));
+    }
+    await loadActives();
+    for (const stage of rw.stages) if (giftReady(stage)) await step(() => claimGift(stage));
+  } finally {
+    rw.busy = false;
+    await refreshRewards().catch(() => renderRewards());
+  }
+  return out;
+}
+
+async function setNickname() {
+  const name = $("nick").value.trim();
+  if (!name) return rmsg("Type a nickname first.");
+  rw.busy = true;
+  renderRewards();
+  try {
+    const r = await api("/api/user/modifyUser", { nickname: name });
+    if (!ok(r)) throw problem(r, "Could not change the nickname");
+    $("who").textContent = name;
+    $("nick").value = "";
+    rmsg("Nickname changed. Checking for a reward…");
+    await loadTasks(1);
+    await loadTasks(2);
+    const claimed = [];
+    for (const type of [1, 2]) for (const t of rw.tasks[type]) if (taskDone(t)) claimed.push(await claimTask(t).catch((e) => e.message));
+    rmsg(claimed.length ? claimed.join("; ") : "Nickname changed. No new reward was ready yet.");
+  } catch (e) {
+    rmsg(e.message);
+  } finally {
+    rw.busy = false;
+    await refreshRewards().catch(() => renderRewards());
+  }
+}
+
+function node(tag, text, cls) {
+  const n = document.createElement(tag);
+  if (text != null) n.textContent = text;
+  if (cls) n.className = cls;
+  return n;
+}
+
+function rewardRow(title, sub, action) {
+  const row = node("div", null, "ritem");
+  const left = node("div", title);
+  if (sub) left.append(node("small", sub));
+  row.append(left, action);
+  return row;
+}
+
+function actionButton(label, onClick, disabled, title) {
+  const b = node("button", label);
+  b.type = "button";
+  b.disabled = !!disabled || rw.busy;
+  if (title) b.title = title;
+  if (onClick) b.addEventListener("click", async () => {
+    rw.busy = true;
+    renderRewards();
+    try { rmsg(await onClick()); } catch (e) { rmsg(e.message); }
+    rw.busy = false;
+    await refreshRewards().catch(() => renderRewards());
+  });
+  return b;
+}
+
+const AD_KEYS = new Set(["main_ads", "day_ads"]);
+
+function renderRewards() {
+  $("claimAll").disabled = $("checkIn").disabled = $("setNick").disabled = rw.busy;
+  $("checkIn").textContent = rw.signed ? "Checked in today" : "Check in";
+  $("checkIn").disabled = rw.busy || rw.signed;
+  for (const b of document.querySelectorAll("[data-rt]")) b.classList.toggle("on", Number(b.dataset.rt) === rw.tab);
+  $("week").replaceChildren(...rw.week.map((done, i) => node("span", "Day " + (i + 1), done ? "on" : "")));
+  const list = $("rlist");
+  list.replaceChildren();
+  if (rw.tab === 3) {
+    $("rlist").append(node("p", "Activity points: " + rw.actives + (rw.stages.length ? " / " + Math.max(...rw.stages) : "") + ". Check-ins and tasks add points; each stage unlocks a gift.", "muted"));
+    for (const stage of rw.stages) {
+      const g = giftOf(stage);
+      const claimed = !!(g && g.has_done);
+      const what = g ? (g.goods_name ? String(g.goods_name) : "Gift") + (g.goods ? " x" + g.goods : g.num ? " x" + g.num : "") : "Gift";
+      list.append(rewardRow(stage + " points", what, giftReady(stage)
+        ? actionButton("Claim", () => claimGift(stage))
+        : actionButton(claimed ? "Claimed" : "Locked", null, true)));
+    }
+    if (!rw.stages.length) list.append(node("p", "No gifts are listed right now.", "muted"));
+    return;
+  }
+  const tasks = rw.tasks[rw.tab] || [];
+  for (const t of tasks) {
+    const bits = [];
+    if (t.gold > 0) bits.push(t.gold + " coins");
+    if (t.actives > 0) bits.push("+" + t.actives + " activity");
+    let btn;
+    if (AD_KEYS.has(t.task_key)) btn = actionButton("Official app only", null, true, "Ad tasks can only be completed in the official app");
+    else if (taskDone(t)) btn = actionButton("Claim", () => claimTask(t));
+    else if (t.has_done && Number(t.has_done.status) === 2) btn = actionButton("Done", null, true);
+    else if (/recharge|top.?up|purchase|充值|首充/i.test(String(t.task_key) + " " + String(t.name))) btn = actionButton("Needs a purchase", null, true, "Finished by paying on the official site; the app never makes payments");
+    else if (isNickTask(t)) btn = actionButton("Set nickname", async () => { $("nick").focus(); return "Type a nickname above, then press Set."; });
+    else btn = actionButton("Not done yet", null, true);
+    list.append(rewardRow(t.name || t.task_key, bits.join(" · "), btn));
+  }
+  if (!tasks.length) list.append(node("p", "No tasks are listed right now.", "muted"));
+}
+
+async function openRewards() {
+  rmsg("");
+  renderRewards();
+  openModal("rewards");
+  try { await refreshRewards(); } catch (e) { rmsg(e.message); }
+}
+
+async function rewardsStart() {
+  rw.gold = null;
+  paintBalance();
+  try { await loadWeek(); } catch {}
+  try {
+    let out = await claimAll();
+    if (out.some((m) => /^Nickname/.test(m))) { await sleep(6000); out = out.concat(await claimAll()); }
+    const got = out.filter((m) => /^(Checked in|Claimed|Nickname)/.test(m));
+    if (got.length) {
+      say("Rewards: " + got.join("; "));
+      setTimeout(() => { if ($("status").textContent.startsWith("Rewards:")) say(""); }, 10000);
+    }
+  } catch (e) { log("[rewards] auto-claim failed", e); }
+}
+
+$("rewardsBtn").addEventListener("click", openRewards);
+$("rclose").addEventListener("click", () => closeModal("rewards"));
+$("rrefresh").addEventListener("click", () => { rmsg(""); refreshRewards().catch((e) => rmsg(e.message)); });
+$("claimAll").addEventListener("click", async () => {
+  const out = await claimAll();
+  rmsg(out.length ? out.join("; ") : "Nothing to claim.");
+});
+$("checkIn").addEventListener("click", async () => {
+  rw.busy = true;
+  renderRewards();
+  try { rmsg(await doCheckIn()); } catch (e) { rmsg(e.message); }
+  rw.busy = false;
+  await refreshRewards().catch(() => renderRewards());
+});
+$("setNick").addEventListener("click", setNickname);
+for (const b of document.querySelectorAll("[data-rt]")) b.addEventListener("click", () => { rw.tab = Number(b.dataset.rt); renderRewards(); });
+
+const PLAY_KEY = "fd39e724f7c1e4b3d34bc7c72b5349c3";
+const PLAY_IV = "dd39e4a3337fe25a";
+const QUEUE_POLL_MS = 3000;
+const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, back: 8, start: 9, l3: 10, r3: 11, up: 12, down: 13, left: 14, right: 15, home: 16 };
+const STOP_CODES = new Set(["42000", "43000", "43100", "54001", "44000", "44001", "44002", "41002", "43001"]);
+const HEADER_BLOCK = /^(host|cookie|origin|referer|user-agent|content-length|connection|accept-encoding|upgrade|sec-.*|proxy-.*)$/i;
+
+class PlayError extends Error {
+  constructor(message, status) { super(message); this.name = "PlayError"; this.status = status; }
+}
+const abortError = () => Object.assign(new Error("Cancelled"), { name: "AbortError" });
+
+function sleep(ms, signal) {
+  return new Promise((resolve, reject) => {
+    if (signal && signal.aborted) return reject(abortError());
+    const onAbort = () => { clearTimeout(t); reject(abortError()); };
+    const t = setTimeout(() => { if (signal) signal.removeEventListener("abort", onAbort); resolve(); }, ms);
+    if (signal) signal.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
+function aesCbcDecryptJS(key, iv, data) {
+  const sbox = new Uint8Array(256), inv = new Uint8Array(256);
+  const rotl = (x, n) => ((x << n) | (x >> (8 - n))) & 255;
+  let p = 1, q = 1;
+  do {
+    p = (p ^ (p << 1) ^ (p & 128 ? 283 : 0)) & 255;
+    q ^= q << 1; q ^= q << 2; q ^= q << 4; q &= 255; if (q & 128) q ^= 9;
+    sbox[p] = (q ^ rotl(q, 1) ^ rotl(q, 2) ^ rotl(q, 3) ^ rotl(q, 4) ^ 99) & 255;
+  } while (p !== 1);
+  sbox[0] = 99;
+  for (let i = 0; i < 256; i++) inv[sbox[i]] = i;
+  const mul = (a, b) => { let r = 0; while (b) { if (b & 1) r ^= a; a = ((a << 1) ^ (a & 128 ? 283 : 0)) & 255; b >>= 1; } return r; };
+  const w = new Uint8Array(240); w.set(key);
+  for (let i = 8, rc = 1; i < 60; i++) {
+    let t = [w[4 * i - 4], w[4 * i - 3], w[4 * i - 2], w[4 * i - 1]];
+    if (i % 8 === 0) { t = [sbox[t[1]] ^ rc, sbox[t[2]], sbox[t[3]], sbox[t[0]]]; rc = mul(rc, 2); }
+    else if (i % 8 === 4) t = t.map((x) => sbox[x]);
+    for (let j = 0; j < 4; j++) w[4 * i + j] = w[4 * (i - 8) + j] ^ t[j];
+  }
+  if (data.length % 16 || !data.length) throw new Error("Bad ciphertext length");
+  const out = new Uint8Array(data.length);
+  let prev = iv;
+  for (let o = 0; o < data.length; o += 16) {
+    let s = data.slice(o, o + 16);
+    const add = (r) => { for (let i = 0; i < 16; i++) s[i] ^= w[16 * r + i]; };
+    add(14);
+    for (let r = 13; r >= 0; r--) {
+      const n = new Uint8Array(16);
+      for (let c = 0; c < 4; c++) for (let row = 0; row < 4; row++) n[((c + row) % 4) * 4 + row] = inv[s[c * 4 + row]];
+      s = n; add(r);
+      if (r) for (let c = 0; c < 4; c++) {
+        const a = s.slice(c * 4, c * 4 + 4);
+        s[c * 4] = mul(a[0], 14) ^ mul(a[1], 11) ^ mul(a[2], 13) ^ mul(a[3], 9);
+        s[c * 4 + 1] = mul(a[0], 9) ^ mul(a[1], 14) ^ mul(a[2], 11) ^ mul(a[3], 13);
+        s[c * 4 + 2] = mul(a[0], 13) ^ mul(a[1], 9) ^ mul(a[2], 14) ^ mul(a[3], 11);
+        s[c * 4 + 3] = mul(a[0], 11) ^ mul(a[1], 13) ^ mul(a[2], 9) ^ mul(a[3], 14);
+      }
+    }
+    for (let i = 0; i < 16; i++) out[o + i] = s[i] ^ prev[i];
+    prev = data.subarray(o, o + 16);
+  }
+  const pad = out[out.length - 1];
+  if (pad < 1 || pad > 16) throw new Error("Bad padding");
+  return out.subarray(0, out.length - pad);
+}
+
+async function decryptPlay(b64, subtle = globalThis.crypto && globalThis.crypto.subtle) {
+  const enc = new TextEncoder();
+  const raw = Uint8Array.from(atob(String(b64).trim()), (c) => c.charCodeAt(0));
+  let plain;
+  if (subtle && subtle.importKey) {
+    const key = await subtle.importKey("raw", enc.encode(PLAY_KEY), { name: "AES-CBC" }, false, ["decrypt"]);
+    plain = await subtle.decrypt({ name: "AES-CBC", iv: enc.encode(PLAY_IV) }, key, raw);
+  } else plain = aesCbcDecryptJS(enc.encode(PLAY_KEY), enc.encode(PLAY_IV), raw);
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+
+async function runQueue({ call, gameKey, model, resume = null, onState = () => {}, wait = sleep, signal = null, pollMs = QUEUE_POLL_MS }) {
+  const fail = (res, text) => new PlayError((res && res.msg) || text, res && res.status);
+  let id = 0;
+  const enter = (d) => {
+    id = (d && d.play_queue_id) || id;
+    onState({
+      phase: "queued",
+      id,
+      pos: (parseInt(d && d.queue_pos, 10) || 0) + 1,
+      image: (d && d.queue_object && d.queue_object.game_main_img) || (d && d.game_icon) || "",
+    });
+  };
+  try {
+    if (resume) enter(resume);
+    else {
+      const first = await call("/jyapi/playGame", { game_key: gameKey, model_name: model });
+      if (Number(first.status) === 200) return first.data.result;
+      if (Number(first.status) !== 201) throw fail(first, "Could not start the game");
+      enter(first.data);
+    }
+    for (;;) {
+      await wait(pollMs, signal);
+      if (signal && signal.aborted) throw abortError();
+      const q = await call("/jyapi/playQueue", { play_queue_id: id });
+      const st = Number(q.status);
+      if (st === 200) { id = (q.data && q.data.play_queue_id) || id; break; }
+      if (st === 201) { enter(q.data); continue; }
+      id = 0;
+      throw fail(q, "The queue was lost");
+    }
+    onState({ phase: "ready", id });
+    const go = await call("/jyapi/playGame", { game_key: gameKey, model_name: model, play_queue_id: id });
+    if (Number(go.status) === 200) { id = 0; return go.data.result; }
+    throw fail(go, "Could not start the game");
+  } catch (e) {
+    if (id) { try { await call("/jyapi/cancelQueue", { play_queue_id: id }); } catch {} }
+    throw e;
+  }
+}
+
+function classifyEvent(code) {
+  code = String(code);
+  if (STOP_CODES.has(code)) return "stop";
+  return { "45001": "idle", "50001": "stats", "53000": "mouse", "54002": "taken", "54103": "hangup", "42001": "tokenover" }[code] || "ignore";
+}
+
+function createIdleTracker({ now = Date.now, limit = 300000, gap = 10000 } = {}) {
+  let operate = now(), last = 0;
+  return {
+    reset() { operate = now(); last = 0; },
+    tick() { const t = now(); if (t - last > gap) operate = t; last = t; return t - operate > limit; },
+  };
+}
+
+function createPadState() {
+  return { buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })), axes: [0, 0, 0, 0] };
+}
+function setButton(state, index, down) {
+  state.buttons[index] = { pressed: !!down, value: down ? 1 : 0 };
+  return state;
+}
+function setStick(state, which, x, y) {
+  const o = which === "right" ? 2 : 0;
+  const clamp = (v) => Math.max(-1, Math.min(1, Number(v) || 0));
+  state.axes[o] = clamp(x);
+  state.axes[o + 1] = clamp(y);
+  return state;
+}
+
+function cleanHeaders(h) {
+  const out = {};
+  for (const [k, v] of Object.entries(h || {})) if (!HEADER_BLOCK.test(k)) out[k] = String(v);
+  return out;
+}
+function schemeOf(u) { try { return new URL(u).protocol; } catch { return ""; } }
+const isHttpUrl = (u) => /^https?:$/.test(schemeOf(u));
+const isWsUrl = (u) => /^wss?:$/.test(schemeOf(u));
+
+const RUNNER_SHIM = `
+(function () {
+  var P = parent, RELAY = __RELAY__, SN = __SN__;
+  var pend = new Map(), socks = new Map(), seq = 0, sdk = null, vg = null, mouseMode = 2, sens = 1, rToggle = false, rHeld = false, synth = false;
+  function post(m, t) { P.postMessage(m, "*", t || []); }
+  function tell(level, args) {
+    try {
+      post({ t: "log", level: level, text: Array.prototype.map.call(args, function (a) {
+        try { if (typeof a === "string") return a; if (a && a.stack) return a.stack; return JSON.stringify(a) || String(a); } catch (e) { return String(a); }
+      }).join(" ") });
+    } catch (e) {}
+  }
+  ["log", "info", "warn", "error"].forEach(function (level) { console[level] = function () { tell(level, arguments); }; });
+  addEventListener("error", function (e) { tell("error", [(e.message || "Error") + " (line " + e.lineno + ":" + e.colno + ")"]); });
+  addEventListener("unhandledrejection", function (e) { tell("error", ["Unhandled rejection:", e.reason]); });
+  function ask(m, t) { return new Promise(function (res, rej) { var id = ++seq; pend.set(id, { res: res, rej: rej }); m.id = id; post(m, t); }); }
+
+  try { void window.localStorage; } catch (e) {
+    var mem = { "JYSDK-HASH": SN };
+    Object.defineProperty(window, "localStorage", { configurable: true, value: {
+      getItem: function (k) { return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; },
+      setItem: function (k, v) { mem[k] = String(v); },
+      removeItem: function (k) { delete mem[k]; }
+    } });
+  }
+
+  window.fetch = function (input, init) {
+    init = init || {};
+    var url = typeof input === "string" ? input : (input && input.url) || String(input);
+    var headers = {};
+    new Headers(init.headers || (input && input.headers) || {}).forEach(function (v, k) { headers[k] = v; });
+    var body = init.body == null ? null : init.body;
+    if (body instanceof URLSearchParams) body = body.toString();
+    if (body != null && typeof body !== "string" && !(body instanceof ArrayBuffer) && !ArrayBuffer.isView(body)) return Promise.reject(new TypeError("unsupported body"));
+    return ask({ t: "fetch", url: url, method: init.method || (input && input.method) || "GET", headers: headers, body: body }).then(function (r) {
+      var none = r.status === 204 || r.status === 205 || r.status === 304;
+      return new Response(none ? null : r.body, { status: r.status, statusText: r.statusText, headers: r.headers });
+    });
+  };
+
+  var jqCore = { ajax: function (o) {
+    o = o || {};
+    var method = String(o.type || o.method || "GET").toUpperCase();
+    var data = o.data, url = String(o.url), body = null;
+    if (data && typeof data === "object") {
+      var pairs = new URLSearchParams();
+      Object.keys(data).forEach(function (k) { if (data[k] !== undefined && data[k] !== null) pairs.append(k, String(data[k])); });
+      data = pairs.toString();
+    }
+    if (method === "GET" || method === "HEAD") { if (data) url += (url.indexOf("?") < 0 ? "?" : "&") + data; }
+    else body = data == null ? null : String(data);
+    var fail = function (status, text, resp) { if (o.error) o.error({ status: status, statusText: text, responseText: resp || "" }, text); };
+    window.fetch(url, { method: method, headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8", "Accept": "application/json, text/javascript, */*; q=0.01", "X-Requested-With": "XMLHttpRequest" }, body: body }).then(function (r) {
+      return r.text().then(function (text) {
+        if (!r.ok) return fail(r.status, r.statusText || "error", text);
+        var value = text;
+        if (o.dataType === "json") { try { value = JSON.parse(text); } catch (e) { return fail(r.status, "parsererror", text); } }
+        if (o.success) o.success(value, "success", { status: r.status, responseText: text });
+      });
+    }, function (e) { fail(0, String((e && e.message) || e)); });
+  } };
+
+  function jqWrap(list) {
+    var box = { length: list.length };
+    list.forEach(function (n, i) { box[i] = n; });
+    var self = new Proxy(box, { get: function (t, k) {
+      if (k in t) return t[k];
+      if (k === "then" || typeof k === "symbol") return undefined;
+      if (k === "get") return function (i) { return i == null ? list.slice() : list[i]; };
+      if (k === "each") return function (fn) { list.forEach(function (n, i) { try { fn.call(n, i, n); } catch (e) {} }); return self; };
+      if (k === "ready") return function (fn) { try { typeof fn === "function" && (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", function () { fn(jqCore); }) : fn(jqCore)); } catch (e) {} return self; };
+      if (k === "on" || k === "one" || k === "bind") return function (ev, sel, fn) { fn = typeof sel === "function" ? sel : fn; if (typeof fn === "function") list.forEach(function (n) { try { String(ev).split(" ").forEach(function (x) { x && n.addEventListener && n.addEventListener(x.split(".")[0], fn); }); } catch (e) {} }); return self; };
+      if (k === "val" || k === "text" || k === "html" || k === "attr" || k === "prop" || k === "css" || k === "data" || k === "width" || k === "height") return function () { return arguments.length > 1 || (arguments.length === 1 && typeof arguments[0] === "object") ? self : undefined; };
+      return function () { return self; };
+    } });
+    return self;
+  }
+  function jq(x) {
+    if (typeof x === "function") return jqWrap([document]).ready(x);
+    var list = [];
+    try {
+      if (typeof x === "string") { if (x.charAt(0) !== "<") list = [].slice.call(document.querySelectorAll(x)); }
+      else if (x && x.nodeType) list = [x];
+      else if (x === window || x === document) list = [x];
+    } catch (e) {}
+    return jqWrap(list);
+  }
+  Object.keys(jqCore).forEach(function (k) { jq[k] = jqCore[k]; });
+  jq.fn = {}; jq.extend = function (t) { for (var i = 1; i < arguments.length; i++) Object.assign(t || {}, arguments[i]); return t; };
+  jq.noop = function () {};
+  window.$ = window.jQuery = jq;
+
+  class PWS extends EventTarget {
+    constructor(url, protocols) {
+      super();
+      this.url = String(url); this.readyState = 0; this.binaryType = "blob"; this.bufferedAmount = 0; this.protocol = ""; this.extensions = "";
+      this.onopen = this.onmessage = this.onerror = this.onclose = null;
+      this._id = ++seq; socks.set(this._id, this);
+      post({ t: "ws-open", id: this._id, url: this.url, protocols: protocols == null ? [] : [].concat(protocols) });
+    }
+    send(data) {
+      if (this.readyState !== 1) throw new DOMException("The socket is not open", "InvalidStateError");
+      var id = this._id;
+      if (typeof data === "string") return post({ t: "ws-send", id: id, data: data });
+      if (data instanceof Blob) return void data.arrayBuffer().then(function (b) { post({ t: "ws-send", id: id, data: b }, [b]); });
+      var b = ArrayBuffer.isView(data) ? data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) : data.slice(0);
+      post({ t: "ws-send", id: id, data: b }, [b]);
+    }
+    close(code, reason) { if (this.readyState > 1) return; this.readyState = 2; post({ t: "ws-close", id: this._id, code: code, reason: reason }); }
+    _emit(ev, m) {
+      var e;
+      if (ev === "open") { this.readyState = 1; e = new Event("open"); }
+      else if (ev === "message") { var d = m.data; if (typeof d !== "string" && this.binaryType === "blob") d = new Blob([d]); e = new MessageEvent("message", { data: d }); }
+      else if (ev === "error") e = new Event("error");
+      else { this.readyState = 3; socks.delete(this._id); e = new CloseEvent("close", { code: m.code || 1006, reason: m.reason || "", wasClean: !!m.clean }); }
+      this.dispatchEvent(e);
+      var h = this["on" + ev]; if (typeof h === "function") h.call(this, e);
+    }
+  }
+  PWS.CONNECTING = PWS.prototype.CONNECTING = 0; PWS.OPEN = PWS.prototype.OPEN = 1; PWS.CLOSING = PWS.prototype.CLOSING = 2; PWS.CLOSED = PWS.prototype.CLOSED = 3;
+  window.WebSocket = PWS;
+
+  window.XMLHttpRequest = function () { throw new Error("Blocked: every request goes through the proxy"); };
+  try { navigator.sendBeacon = function () { return false; }; } catch (e) {}
+  window.EventSource = undefined; window.WebTransport = undefined;
+
+  var Native = window.RTCPeerConnection;
+  function hasTurn(list) { return (list || []).some(function (s) { return [].concat(s.urls || s.url || []).some(function (u) { return /^turns?:/i.test(u); }); }); }
+  if (Native) {
+    function tcpish(u) { return /^turns:|transport=tcp/i.test(String(u)); }
+    function udpFirst(list) {
+      if (!list || !list.length) return list;
+      return list.map(function (s, i) {
+        var c = Object.assign({}, s), urls = [].concat(s.urls || s.url || []);
+        if (urls.length > 1) { c.urls = urls.filter(function (u) { return !tcpish(u); }).concat(urls.filter(tcpish)); delete c.url; }
+        return { s: c, i: i, r: tcpish([].concat(c.urls || c.url || [])[0]) ? 1 : 0 };
+      }).sort(function (a, b) { return a.r - b.r || a.i - b.i; }).map(function (x) { return x.s; });
+    }
+    function tune(r) {
+      try {
+        if (!r || !r.track || r.track.kind !== "video") return;
+        if ("jitterBufferTarget" in r) r.jitterBufferTarget = 0;
+        if ("playoutDelayHint" in r) r.playoutDelayHint = 0;
+      } catch (e) {}
+    }
+    function watch(pc) {
+      var n = 0, timer = setInterval(function () {
+        if (pc.connectionState === "closed") { clearInterval(timer); return; }
+        n++;
+        try { pc.getReceivers().forEach(function (r) { tune(r); }); } catch (e) {}
+        pc.getStats().then(function (st) {
+          var byId = {}, pairId = null, vid = null;
+          st.forEach(function (x) {
+            byId[x.id] = x;
+            if (x.type === "transport" && x.selectedCandidatePairId) pairId = x.selectedCandidatePairId;
+            if (x.type === "inbound-rtp" && (x.kind === "video" || x.mediaType === "video")) vid = x;
+          });
+          var p = pairId && byId[pairId]; if (!p || !(n <= 12 || n % 6 === 0)) return;
+          var l = byId[p.localCandidateId] || {};
+          var jb = vid && vid.jitterBufferEmittedCount ? Math.round(vid.jitterBufferDelay / vid.jitterBufferEmittedCount * 1000) : -1;
+          post({ t: "rtc-stats", text: "path " + (l.candidateType || "?") + "/" + (l.relayProtocol || l.protocol || "?") + " rtt " + (p.currentRoundTripTime != null ? Math.round(p.currentRoundTripTime * 1000) + "ms" : "?") + " jitterbuf " + jb + "ms dropped " + (vid ? vid.framesDropped : "?") + " fps " + ((vid && vid.framesPerSecond) || "?") });
+        }).catch(function () {});
+      }, 5000);
+    }
+    var Wrapped = function (cfg) {
+      cfg = Object.assign({}, cfg || {});
+      if (cfg.iceServers) cfg.iceServers = udpFirst(cfg.iceServers);
+      if (RELAY && hasTurn(cfg.iceServers)) cfg.iceTransportPolicy = "relay";
+      var pc = new Native(cfg);
+      try { pc.addEventListener("track", function (e) { tune(e.receiver); }); watch(pc); } catch (e) {}
+      return pc;
+    };
+    Wrapped.prototype = Native.prototype;
+    if (Native.generateCertificate) Wrapped.generateCertificate = Native.generateCertificate.bind(Native);
+    window.RTCPeerConnection = Wrapped; window.webkitRTCPeerConnection = Wrapped;
+  }
+
+  function cb(ev) {
+    var body = null;
+    try { body = JSON.parse(JSON.stringify(ev.body === undefined ? null : ev.body)); } catch (e) {}
+    post({ t: "sdk-event", code: String(ev.code), body: body });
+  }
+  var ALLOWED = { stop: 1, changeMouseMode: 1, getMouseMode: 1, setServiceLevel: 1, hangUp: 1, restartGame: 1, switchGamepadVibration: 1, switchGamepadOn: 1, switchKeyMouseOn: 1, getGamepadList: 1, setMouseMoveSpeed: 1, setMouseWheelSpeed: 1, addVirtualGamepad: 1, removeVirtualGamepad: 1 };
+  function video() { return document.getElementById("remoteVideo"); }
+
+  function applySens() { try { if (sdk) sdk.setMouseMoveSpeed(sens); } catch (err) {} }
+  function setInput(m) {
+    if (m.sens !== undefined) { var n = Number(m.sens); sens = n > 0 && n < 120 ? n : 1; applySens(); setTimeout(applySens, 1500); setTimeout(applySens, 5000); }
+    if (m.rtoggle !== undefined) { rToggle = !!m.rtoggle; if (!rToggle && rHeld) releaseRight(); }
+  }
+  function fire(type, base, buttons, button) {
+    var v = video(); if (!v) return;
+    synth = true;
+    try { v.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, view: window, clientX: base.clientX, clientY: base.clientY, screenX: base.screenX, screenY: base.screenY, button: button, buttons: buttons })); } catch (err) {}
+    synth = false;
+  }
+  function releaseRight() { rHeld = false; fire("mouseup", { clientX: 0, clientY: 0, screenX: 0, screenY: 0 }, 0, 2); }
+  function onMouseBtn(e) {
+    if (synth || !rToggle) return;
+    if (e.button === 2) {
+      e.stopImmediatePropagation(); e.preventDefault();
+      if (e.type !== "mousedown") return;
+      rHeld = !rHeld;
+      fire(rHeld ? "mousedown" : "mouseup", e, rHeld ? (e.buttons | 2) : (e.buttons & ~2), 2);
+    } else if (rHeld && (e.type === "mousedown" || e.type === "mouseup")) {
+      e.stopImmediatePropagation(); e.preventDefault();
+      fire(e.type, e, e.buttons | 2, e.button);
+    }
+  }
+  document.addEventListener("mousedown", onMouseBtn, true);
+  document.addEventListener("mouseup", onMouseBtn, true);
+  document.addEventListener("contextmenu", function (e) { if (rToggle && !synth) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+
+  addEventListener("message", function (e) {
+    if (e.source !== P) return;
+    var m = e.data || {};
+    if (m.t === "reply") { var w = pend.get(m.id); if (w) { pend.delete(m.id); m.ok ? w.res(m.value) : w.rej(new Error(m.error || "request failed")); } return; }
+    if (m.t === "ws-event") { var s = socks.get(m.id); if (s) s._emit(m.ev, m); return; }
+    if (m.t === "sdk-src") {
+      try { (0, eval)(m.source); sdk = new JY(2); post({ t: "sdk-loaded", loaded: String(SDKLoadedEvent.code) }); }
+      catch (err) { post({ t: "sdk-error", message: String((err && err.message) || err) }); }
+    } else if (m.t === "init") {
+      sdk.sdkLoading(m.channelId, m.bsUrl, m.token, m.sn, cb);
+    } else if (m.t === "start") {
+      sdk.start("remoteVideo", m.data, cb);
+    } else if (m.t === "call") {
+      var out = false;
+      try { if (ALLOWED[m.fn] && sdk && typeof sdk[m.fn] === "function") out = sdk[m.fn].apply(sdk, m.args || []); } catch (err) { out = false; }
+      if (m.rid) { try { post({ t: "ret", rid: m.rid, value: JSON.parse(JSON.stringify(out === undefined ? null : out)) }); } catch (err) { post({ t: "ret", rid: m.rid, value: null }); } }
+    } else if (m.t === "input") {
+      setInput(m);
+    } else if (m.t === "mouse") {
+      if (m.sens !== undefined) setInput(m);
+      mouseMode = m.mode === 0 ? 0 : 2;
+      if (sdk && m.apply) { try { sdk.changeMouseMode(mouseMode); } catch (err) {} }
+    } else if (m.t === "pad") {
+      if (!sdk) return;
+      try { if (vg === null) vg = sdk.addVirtualGamepad("RaccoonCloud gamepad"); if (vg !== false) sdk.sendGamepadStatus(vg, m.state); } catch (err) {}
+    } else if (m.t === "probe") {
+      try { post({ t: "probe-r", n: Array.from(navigator.getGamepads()).filter(Boolean).length }); } catch (err) { post({ t: "probe-r", n: 0 }); }
+    } else if (m.t === "focus") {
+      try { window.focus(); video().focus(); } catch (err) {}
+    }
+  });
+
+  document.addEventListener("click", function () {
+    var v = video();
+    try { v.muted = false; v.play(); } catch (e) {}
+    if (sdk && mouseMode === 2) { try { sdk.changeMouseMode(2); } catch (e) {} }
+    post({ t: "engaged", on: true });
+  }, true);
+  document.addEventListener("pointerlockchange", function () { post({ t: "engaged", on: mouseMode !== 2 || !!document.pointerLockElement }); });
+  document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  document.addEventListener("DOMContentLoaded", function () {
+    var v = video();
+    try { v.disableRemotePlayback = true; v.disablePictureInPicture = true; } catch (e) {}
+    v.addEventListener("playing", function () { applySens(); post({ t: "video-playing" }); });
+    post({ t: "ready" });
+  });
+})();
+`;
+
+function buildRunnerHtml({ relay, sn }) {
+  const shim = RUNNER_SHIM.replace("__RELAY__", JSON.stringify(!!relay)).replace("__SN__", JSON.stringify(String(sn)));
+  return "<!doctype html><html><head><meta charset=\"utf-8\">" +
+    "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob: data:; connect-src 'none'\">" +
+    "<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#remoteVideo{width:100%;height:100%;object-fit:contain;background:#000;outline:none}</style>" +
+    "</head><body><video id=\"remoteVideo\" tabindex=\"0\" autoplay muted playsinline></video><script>" + shim + "<\/script></body></html>";
+}
+
+const CHANNEL = "mytest";
+const PREFS_KEY = "raccoon.play";
+const SDK_LOCAL = "jysdk-cloudgame-h5.min.js";
+const prefs = Object.assign({ relay: true, mouse: 2, sens: 1, rtoggle: false, keyboard: true, vibration: true, grade: 6, vpad: !!(window.matchMedia && matchMedia("(pointer: coarse)").matches) }, store.get(PREFS_KEY) || {});
+const savePrefs = () => store.set(PREFS_KEY, prefs);
+
+let picked = null, runner = null, sdkCache = null, padQueued = false;
+const play = { active: false, live: false, game: null, scId: 0, abort: null, costTimer: 0, costStop: 0, clock: 0, queueClock: 0, startedAt: 0, queuedAt: 0, left: -1, engaged: false, idle: createIdleTracker(), pad: createPadState() };
+
+const validSdk = (t) => typeof t === "string" && t.length > 100000 && t.includes("JYCore2") && t.includes("sdkLoading");
+
+function loadSdkSource() {
+  return (sdkCache ||= (async () => {
+    try {
+      const r = await request(SITE + "/js/jysdk-cloudgame-h5.min.js", { method: "GET", headers: { Referer: SITE + "/", Accept: "*/*" } });
+      const text = await withTimeout(r.text(), 90000, "Player download");
+      if (r.status === 200 && validSdk(text)) return text;
+      throw new Error("unexpected player response (HTTP " + r.status + ")");
+    } catch (e) {
+      log("[play] player download through the proxy failed, using the copy in this repo", e);
+      const local = await fetch(SDK_LOCAL, { cache: "force-cache" });
+      const text = local.ok ? await local.text() : "";
+      if (!validSdk(text)) throw new Error("Could not load the cloud game player.");
+      return text;
+    }
+  })().catch((e) => { sdkCache = null; throw e; }));
+}
+
+async function proxiedImage(src) {
+  try {
+    const r = await request(new URL(src, SITE + "/").href, { method: "GET", headers: { Referer: SITE + "/" } });
+    if (r.ok) return URL.createObjectURL(await r.blob());
+  } catch (e) { log("[queue] image failed", e); }
+  return "";
+}
+
+function mountRunner() {
+  unmountRunner();
+  heal();
+  const frame = document.createElement("iframe");
+  frame.id = "runner";
+  frame.removeAttribute("title"); frame.setAttribute("aria-hidden", "true");
+  frame.setAttribute("sandbox", "allow-scripts allow-pointer-lock");
+  frame.setAttribute("allow", "autoplay; fullscreen; gamepad; keyboard-map; microphone; clipboard-write");
+  frame.srcdoc = buildRunnerHtml({ relay: prefs.relay, sn });
+  runner = { frame, calls: new Map(), socks: new Map(), seq: 0, waiters: [] };
+  $("viewport").prepend(frame);
+  return runner;
+}
+function unmountRunner() {
+  if (!runner) return;
+  const r = runner;
+  runner = null;
+  for (const ws of r.socks.values()) { try { ws.close(); } catch {} }
+  for (const w of r.waiters) w.rej(abortError());
+  r.frame.remove();
+}
+const toRunner = (m, t) => { if (runner && runner.frame.contentWindow) runner.frame.contentWindow.postMessage(m, "*", t || []); };
+function runnerCall(fn, ...args) {
+  if (!runner) return Promise.resolve(false);
+  const r = runner, rid = ++r.seq;
+  return new Promise((resolve) => {
+    r.calls.set(rid, resolve);
+    toRunner({ t: "call", rid, fn, args });
+    setTimeout(() => { if (r.calls.delete(rid)) resolve(false); }, 5000);
+  });
+}
+function waitMsg(r, pred, ms, label) {
+  return new Promise((resolve, reject) => {
+    const w = { pred, res: (m) => { clearTimeout(t); resolve(m); }, rej: (e) => { clearTimeout(t); reject(e); } };
+    const t = setTimeout(() => { r.waiters = r.waiters.filter((x) => x !== w); reject(new Error(label + " timed out")); }, ms);
+    r.waiters.push(w);
+  });
+}
+const focusGame = () => { if (!runner) return; runner.frame.focus(); toRunner({ t: "focus" }); };
+
+function relayHeaders(url, headers) {
+  const out = cleanHeaders(headers);
+  if (OWN_RE.test(new URL(url).hostname)) { out.Referer = SITE + "/"; out.Origin = SITE; }
+  return out;
+}
+
+async function relayFetch(r, m) {
+  const reply = (ok, value, transfer) => { if (runner === r) toRunner({ t: "reply", id: m.id, ok, ...(ok ? { value } : { error: value }) }, transfer); };
+  try {
+    if (!isHttpUrl(m.url)) throw new Error("blocked url");
+    const method = String(m.method || "GET").toUpperCase();
+    const res = await request(m.url, { method, headers: relayHeaders(m.url, m.headers), ...(m.body != null && method !== "GET" && method !== "HEAD" ? { body: m.body } : {}) });
+    const buf = await withTimeout(res.arrayBuffer(), 30000, "Response");
+    const where = new URL(m.url);
+    const peek = /json|text/i.test(res.headers.get("content-type") || "") || buf.byteLength < 2000 ? new TextDecoder().decode(buf.slice(0, 400)) : "";
+    window.__rcLog(res.status >= 400 ? "error" : "info", "[player request] " + method + " " + where.host + where.pathname + " -> " + res.status + " (" + buf.byteLength + " bytes) " + peek);
+    reply(true, { status: res.status, statusText: res.statusText || "", headers: Array.from(res.headers.entries ? res.headers.entries() : []), body: buf }, [buf]);
+  } catch (e) {
+    window.__rcLog("error", "[player request] failed " + String(m.url).split("?")[0] + " " + String((e && e.message) || e));
+    reply(false, String((e && e.message) || e));
+  }
+}
+
+async function relaySocket(r, m) {
+  const send = (ev, extra = {}, transfer) => { if (runner === r) toRunner({ t: "ws-event", id: m.id, ev, ...extra }, transfer); };
+  const open = async (again) => {
+    const { libcurl } = await getProxy({ log, say: () => {} });
+    if (!libcurl.WebSocket) throw new Error("The proxy has no WebSocket support");
+    const ws = new libcurl.WebSocket(m.url, m.protocols && m.protocols.length ? m.protocols : undefined);
+    ws.binaryType = "arraybuffer";
+    let opened = false;
+    ws.onopen = () => { opened = true; r.socks.set(m.id, ws); send("open"); };
+    ws.onmessage = (e) => {
+      if (typeof e.data === "string") send("message", { data: e.data });
+      else { const b = e.data instanceof ArrayBuffer ? e.data : new Uint8Array(e.data).buffer; send("message", { data: b }, [b]); }
+    };
+    ws.onerror = () => { if (opened) send("error"); };
+    ws.onclose = async (e) => {
+      r.socks.delete(m.id);
+      if (!opened && again) {
+        try { await rotateProxy(log, () => {}); await open(false); return; } catch (err) { log("[ws] retry failed", err); }
+      }
+      window.__rcLog(opened ? "info" : "error", "[player socket] " + String(m.url).split("?")[0] + (opened ? " closed " : " failed to open ") + ((e && e.code) || 1006) + " " + ((e && e.reason) || ""));
+      if (!opened) send("error");
+      send("close", { code: (e && e.code) || 1006, reason: (e && e.reason) || "", clean: !!(e && e.wasClean) });
+    };
+  };
+  try {
+    if (!isWsUrl(m.url)) throw new Error("blocked url");
+    await open(true);
+  } catch (e) {
+    console.error("[ws] open failed", String(m.url).split("?")[0], e);
+    send("error");
+    send("close", { code: 1006, reason: String((e && e.message) || e), clean: false });
+  }
+}
+
+addEventListener("message", (e) => {
+  const r = runner;
+  if (!r || e.source !== r.frame.contentWindow) return;
+  const m = e.data;
+  if (!m || typeof m !== "object") return;
+  for (const w of r.waiters.slice()) if (w.pred(m)) { r.waiters = r.waiters.filter((x) => x !== w); w.res(m); }
+  if (m.t === "fetch") relayFetch(r, m);
+  else if (m.t === "ws-open") relaySocket(r, m);
+  else if (m.t === "ws-send") { const ws = r.socks.get(m.id); if (ws) { try { ws.send(m.data); } catch (err) { log("[ws] send failed", err); } } }
+  else if (m.t === "ws-close") { const ws = r.socks.get(m.id); if (ws) { try { ws.close(m.code, m.reason); } catch {} } }
+  else if (m.t === "ret") { const done = r.calls.get(m.rid); if (done) { r.calls.delete(m.rid); done(m.value); } }
+  else if (m.t === "log") window.__rcLog(m.level, "[player] " + m.text);
+  else if (m.t === "sdk-event") { if (classifyEvent(m.code) !== "stats") window.__rcLog("info", "[player event] code " + m.code + " " + JSON.stringify(m.body || {})); onSdkEvent(m); }
+  else if (m.t === "rtc-stats") window.__rcLog("info", "[rtc] " + m.text);
+  else if (m.t === "video-playing") { setLoad(""); showHint(); playingNotice(); }
+  else if (m.t === "probe-r") { padNative = m.n > 0; }
+  else if (m.t === "engaged") { play.engaged = !!m.on; showHint(); }
+});
+
+function playingNotice() { if (play.noticed) return; play.noticed = true; loader.launching = false; loader.hide(); }
+
+function setLoad(text) {
+  $("loadText").textContent = text || "";
+  $("loadVeil").hidden = !text;
+}
+function showHint() {
+  const on = play.active && play.live && $("loadVeil").hidden && !play.engaged;
+  $("hintText").textContent = prefs.mouse === 2 ? "Click the game to capture the mouse. Esc releases it." : "Click the game to give it the keyboard.";
+  $("hintVeil").hidden = !on;
+}
+
+function renderQueue(s) {
+  clearInterval(play.queueClock);
+  if (s && s.phase === "queued") loader.hide();
+  if (!s || s.phase !== "queued") {
+    $("queueVeil").hidden = true;
+    if (s && s.phase === "ready") setLoad("Your turn. Starting…");
+    return;
+  }
+  setLoad("");
+  prog(4, "Waiting in the queue · position " + s.pos);
+  $("queueVeil").hidden = false;
+  $("qpos").textContent = s.pos;
+  if (!play.queuedAt) play.queuedAt = Date.now();
+  const tick = () => { $("qinfo").textContent = "Waiting " + clock((Date.now() - play.queuedAt) / 1000); };
+  tick();
+  play.queueClock = setInterval(tick, 1000);
+  if (s.image && s.image !== play.queueImage) {
+    play.queueImage = s.image;
+    proxiedImage(s.image).then((src) => {
+      if (!src || play.queueImage !== s.image) return;
+      const img = new Image();
+      img.alt = "";
+      img.src = src;
+      $("qimgbox").replaceChildren(img);
+    });
+  }
+}
+const clock = (sec) => { sec = Math.max(0, Math.floor(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s).padStart(2, "0"); };
+
+async function startPlay(game, resume = null) {
+  if (play.active) return;
+  if (!game || !game.game_key) return say("This game cannot be started in the cloud.", true);
+  launch(game);
+  Object.assign(play, { active: true, live: false, game, scId: 0, left: -1, engaged: false, noticed: false, queuedAt: 0, queueImage: "", abort: new AbortController() });
+  play.idle.reset();
+  const ac = play.abort;
+  heal();
+  closeModal("detail", true);
+  $("chipFps").textContent = $("chipRtt").textContent = $("chipTime").textContent = "";
+  $("qimgbox").replaceChildren();
+  $("vpad").hidden = true;
+  $("hintVeil").hidden = true;
+  $("queueVeil").hidden = true;
+  $("play").hidden = false;
+  setLoad("Contacting the game service…");
+  prog(3, "Contacting the game service");
+  loadSdkSource().catch(() => {});
+  try {
+    const result = await runQueue({ call: api, gameKey: game.game_key, model: device().model, resume, signal: ac.signal, onState: renderQueue });
+    if (!play.active || ac.signal.aborted) return;
+    renderQueue(null);
+    setLoad("Starting your session…");
+    prog(5, "Starting your session");
+    const data = await decryptPlay(result);
+    play.scId = Number(data.sc_id) || 0;
+    await connect(data);
+  } catch (e) {
+    if (e && e.name === "AbortError") return;
+    console.error("[play] start failed", (e && e.stack) || e);
+    const where = e && e.name !== "PlayError" && e.stack ? " | " + String(e.stack).split("\n").slice(0, 3).join(" ") : "";
+    await stopPlay(((e && e.message) || "Could not start the game: " + String(e)) + (e && e.status ? " (status " + e.status + ")" : "") + where, { bad: true });
+  }
+}
+
+async function connect(data) {
+  setLoad("Loading the player through the proxy…");
+  prog(6, "Loading the cloud game player");
+  const [source, tok] = await Promise.all([loadSdkSource(), api("/jyapi/getToken")]);
+  if (!play.active) return;
+  if (Number(tok.status) !== 200 || !tok.data) throw problem(tok, "Could not get a session token");
+  const r = mountRunner();
+  await waitMsg(r, (m) => m.t === "ready", 15000, "The player");
+  const loaded = waitMsg(r, (m) => m.t === "sdk-loaded" || m.t === "sdk-error", 20000, "The player");
+  toRunner({ t: "sdk-src", source });
+  const ok = await loaded;
+  if (ok.t === "sdk-error") throw new Error("The player failed to load: " + ok.message);
+  setLoad("Connecting…");
+  prog(7, "Connecting to the game");
+  const init = waitMsg(r, (m) => m.t === "sdk-event", 20000, "Player setup");
+  toRunner({ t: "init", channelId: CHANNEL, bsUrl: SITE + "/", token: tok.data.token, sn });
+  const first = await init;
+  if (String(first.code) !== ok.loaded) throw new Error("The player could not reach the game service (code " + first.code + ").");
+  if (!play.active) return;
+  toRunner({ t: "mouse", mode: prefs.mouse, apply: false, sens: prefs.sens, rtoggle: prefs.rtoggle });
+  play.live = true;
+  if (Number(prefs.grade) > 6) applyGrade(Number(prefs.grade));
+  play.startedAt = Date.now();
+  setLoad("Waiting for the video…");
+  prog(8, "Waiting for the video");
+  toRunner({ t: "start", data });
+  toRunner({ t: "input", sens: prefs.sens, rtoggle: prefs.rtoggle });
+  runnerCall("switchGamepadVibration", !!prefs.vibration);
+  clearInterval(play.clock);
+  play.clock = setInterval(drawClock, 1000);
+  clearInterval(play.costTimer);
+  play.costTimer = setInterval(cost, 30000);
+  syncVpad();
+  focusGame();
+}
+
+function drawClock() {
+  const left = play.left >= 0 ? " · " + Math.floor(play.left / 60) + " min left" : "";
+  $("chipTime").textContent = clock((Date.now() - play.startedAt) / 1000) + left;
+}
+
+async function cost() {
+  if (!play.active || !play.scId) return;
+  try {
+    const res = await api("/userGame/cost", { sc_id: play.scId, game_type: 1 });
+    if (!play.active) return;
+    if (Number(res.status) !== 200) return void stopPlay(res.msg || "The playtime check failed.", { bad: true });
+    const left = Number(res.data && res.data.remain_times);
+    if (left === 0) { if (!play.costStop) play.costStop = setTimeout(() => stopPlay("You ran out of playtime."), 35000); }
+    else { clearTimeout(play.costStop); play.costStop = 0; if (left > 0) play.left = left; }
+  } catch (e) { log("[cost] failed", e); }
+}
+
+function onSdkEvent(m) {
+  if (!play.live) return;
+  const body = m.body || {};
+  switch (classifyEvent(m.code)) {
+    case "stop": stopPlay("The session ended (" + m.code + ")."); break;
+    case "idle": if (play.idle.tick()) stopPlay("Stopped after 5 minutes without input."); break;
+    case "stats":
+      if (body.FrameRateOutput != null) $("chipFps").textContent = Math.round(body.FrameRateOutput) + " fps";
+      if (body.Rtt != null) $("chipRtt").textContent = Math.round(body.Rtt) + " ms";
+      if (body.Rtt > 0 && !$("loadVeil").hidden) { setLoad(""); showHint(); playingNotice(); }
+      break;
+    case "mouse": if (prefs.mouse === 2 && !prefs.vpad) runnerCall("changeMouseMode", 2); break;
+    case "taken": stopPlay("Your session was taken over from another device.", { skipApi: true }); break;
+    case "hangup": stopPlay("The session was paused (hang up).", { skipApi: true }); break;
+    case "tokenover": stopPlay("You ran out of playtime."); break;
+  }
+}
+
+function releaseInput() {
+  try { if (document.fullscreenElement) document.exitFullscreen(); } catch {}
+  try { if (document.pointerLockElement) document.exitPointerLock(); } catch {}
+  try { if (navigator.keyboard && navigator.keyboard.unlock) navigator.keyboard.unlock(); } catch {}
+}
+
+async function stopPlay(message, { bad: isBad = false, skipApi = false } = {}) {
+  if (!play.active) return;
+  if (message) window.__rcLog(isBad ? "error" : "info", "[play] " + message);
+  play.active = false;
+  play.live = false;
+  if (play.abort) play.abort.abort();
+  for (const k of ["costTimer", "clock", "queueClock"]) clearInterval(play[k]);
+  clearTimeout(play.costStop);
+  play.costStop = 0;
+  const scId = play.scId;
+  play.scId = 0;
+  if (runner) { try { await Promise.race([runnerCall("stop"), sleep(1500)]); } catch {} }
+  unmountRunner();
+  releaseInput();
+  $("play").hidden = true;
+  $("queueVeil").hidden = true;
+  setLoad("");
+  if (scId && !skipApi) api("/jyapi/stopGame", { sc_id: scId, game_type: 1 }).catch((e) => log("[stop] failed", e));
+  say(message || "", isBad);
+  if (loader.launching && isBad) loader.fail(String(message || "Unknown error").slice(0, 600), null);
+  else loader.hide();
+  loader.launching = false;
+}
+
+async function resumeQueue() {
+  if (play.active) return;
+  try {
+    const res = await api("/jyapi/myqueue");
+    if (Number(res.status) !== 201 || !res.data || !res.data.game_key) return;
+    const d = res.data;
+    startPlay({ game_key: d.game_key, game_name: d.game_name || "Game in queue" }, { play_queue_id: d.play_queue_id, queue_pos: d.pos, game_icon: d.game_icon });
+  } catch (e) { log("[queue] resume failed", e); }
+}
+
+async function applyGrade(g) {
+  try {
+    const r = await api("/jyapi/displayGrade", { sc_id: play.scId, display_grade: g });
+    if (Number(r.status) === 200 && r.data) { runnerCall("setServiceLevel", r.data.level_config); log("[grade] set to", g); }
+    else log("[grade] refused", r && r.msg);
+  } catch (e) { log("[grade] failed", e); }
+}
+function pushPad() {
+  toRunner({ t: "pad", state: play.pad });
+}
+function buildVpad() {
+  const root = $("vpad");
+  root.replaceChildren();
+  const button = (name, text, css, small) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "vb" + (small ? " sm" : "");
+    b.textContent = text;
+    Object.assign(b.style, css);
+    const set = (down) => { b.classList.toggle("on", down); setButton(play.pad, PAD[name], down); pushPad(); };
+    b.addEventListener("pointerdown", (e) => { b.setPointerCapture(e.pointerId); set(true); e.preventDefault(); });
+    b.addEventListener("pointerup", () => set(false));
+    b.addEventListener("pointercancel", () => set(false));
+    b.addEventListener("contextmenu", (e) => e.preventDefault());
+    root.append(b);
+  };
+  const stick = (which, css) => {
+    const z = document.createElement("div"), k = document.createElement("div");
+    z.className = "stick";
+    k.className = "knob";
+    Object.assign(z.style, css);
+    z.append(k);
+    let id = null;
+    const move = (e) => {
+      const r = z.getBoundingClientRect(), R = r.width / 2;
+      let x = (e.clientX - r.left - R) / R, y = (e.clientY - r.top - R) / R;
+      const len = Math.hypot(x, y);
+      if (len > 1) { x /= len; y /= len; }
+      k.style.transform = "translate(" + x * R * 0.6 + "px," + y * R * 0.6 + "px)";
+      setStick(play.pad, which, x, y);
+      pushPad();
+    };
+    z.addEventListener("pointerdown", (e) => { id = e.pointerId; z.setPointerCapture(id); move(e); e.preventDefault(); });
+    z.addEventListener("pointermove", (e) => { if (e.pointerId === id) move(e); });
+    const end = (e) => { if (e.pointerId !== id) return; id = null; k.style.transform = ""; setStick(play.pad, which, 0, 0); pushPad(); };
+    z.addEventListener("pointerup", end);
+    z.addEventListener("pointercancel", end);
+    root.append(z);
+  };
+  stick("left", { left: "20px", bottom: "12px" });
+  stick("right", { right: "20px", bottom: "12px" });
+  button("up", "▲", { left: "76px", bottom: "228px" });
+  button("left", "◀", { left: "32px", bottom: "184px" });
+  button("right", "▶", { left: "120px", bottom: "184px" });
+  button("down", "▼", { left: "76px", bottom: "140px" });
+  button("y", "Y", { right: "76px", bottom: "228px" });
+  button("x", "X", { right: "120px", bottom: "184px" });
+  button("b", "B", { right: "32px", bottom: "184px" });
+  button("a", "A", { right: "76px", bottom: "140px" });
+  button("lt", "LT", { left: "12px", top: "6px" }, true);
+  button("lb", "LB", { left: "12px", top: "40px" }, true);
+  button("rt", "RT", { right: "12px", top: "6px" }, true);
+  button("rb", "RB", { right: "12px", top: "40px" }, true);
+  button("back", "Back", { left: "calc(50% - 56px)", bottom: "12px" }, true);
+  button("start", "Start", { left: "calc(50% + 8px)", bottom: "12px" }, true);
+}
+function syncVpad() {
+  $("vpad").hidden = !(prefs.vpad && play.active && play.live);
+  if (!$("vpad").hidden && !$("vpad").children.length) buildVpad();
+}
+
+function renderPads() {
+  const list = Array.from(navigator.getGamepads ? navigator.getGamepads() : []).filter(Boolean);
+  $("pads").textContent = list.length ? "Controllers: " + list.map((p) => p.id).join("; ") : "No controller detected. Connect one and press any button; it is used automatically.";
+}
+addEventListener("gamepadconnected", renderPads);
+addEventListener("gamepaddisconnected", renderPads);
+
+$("playBtn").addEventListener("click", () => { if (picked && picked.key) startPlay({ ...picked.game, game_key: picked.key }); });
+$("qleave").addEventListener("click", () => stopPlay("Left the queue."));
+document.addEventListener("fullscreenchange", () => {
+  const on = document.fullscreenElement === $("play");
+  try {
+    if (on && prefs.keyboard && navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock();
+    else if (navigator.keyboard && navigator.keyboard.unlock) navigator.keyboard.unlock();
+  } catch {}
+  focusGame();
+});
+$("padsBtn").addEventListener("click", () => {
+  $("mouseMode").value = String(prefs.mouse);
+  $("sens").value = String(prefs.sens); $("sensVal").textContent = Number(prefs.sens).toFixed(1) + "x";
+  $("rToggle").checked = prefs.rtoggle;
+  $("kbLock").checked = prefs.keyboard;
+  $("vpadOn").checked = prefs.vpad;
+  $("vibOn").checked = prefs.vibration;
+  $("grade").value = String(prefs.grade || 6);
+  $("relayOn").checked = prefs.relay;
+  renderPads();
+  openModal("controls");
+});
+$("closeControls").addEventListener("click", () => { closeModal("controls"); focusGame(); });
+$("controls").addEventListener("close", focusGame);
+$("mouseMode").addEventListener("change", () => {
+  prefs.mouse = Number($("mouseMode").value) === 0 ? 0 : 2;
+  savePrefs();
+  toRunner({ t: "mouse", mode: prefs.mouse, apply: true });
+  play.engaged = false;
+  showHint();
+});
+$("sens").addEventListener("input", () => {
+  const v = Math.min(5, Math.max(0.1, Number($("sens").value) || 1));
+  prefs.sens = v; $("sensVal").textContent = v.toFixed(1) + "x"; savePrefs();
+  toRunner({ t: "input", sens: prefs.sens, rtoggle: prefs.rtoggle });
+});
+$("rToggle").addEventListener("change", () => {
+  prefs.rtoggle = $("rToggle").checked; savePrefs();
+  toRunner({ t: "input", sens: prefs.sens, rtoggle: prefs.rtoggle });
+});
+$("kbLock").addEventListener("change", () => { prefs.keyboard = $("kbLock").checked; savePrefs(); });
+$("vpadOn").addEventListener("change", () => { prefs.vpad = $("vpadOn").checked; savePrefs(); syncVpad(); });
+$("grade").addEventListener("change", () => { prefs.grade = Number($("grade").value) || 6; savePrefs(); if (play.active && play.live) applyGrade(prefs.grade); });
+$("vibOn").addEventListener("change", () => { prefs.vibration = $("vibOn").checked; savePrefs(); runnerCall("switchGamepadVibration", prefs.vibration); });
+$("relayOn").addEventListener("change", () => { prefs.relay = $("relayOn").checked; savePrefs(); });
+$("restart").addEventListener("click", () => { runnerCall("restartGame"); closeModal("controls"); });
+
+document.querySelectorAll("dialog > h2").forEach((h) => {
+  const x = document.createElement("button");
+  x.type = "button"; x.className = "dx"; x.setAttribute("aria-label", "Close"); x.textContent = "\u00d7";
+  x.addEventListener("click", () => closeModal(h.parentElement.id));
+  h.append(x);
+});
+
+let padProbe = null, padNative = false;
+function pollPhysicalPad() {
+  if (!(play.active && play.live)) { padProbe = null; padNative = false; return; }
+  const p = navigator.getGamepads ? Array.from(navigator.getGamepads()).find((g) => g && g.connected) : null;
+  if (!p) return;
+  if (padProbe === null) { padProbe = 0; toRunner({ t: "probe" }); }
+  if (padNative) return;
+  const dz = (v) => (Math.abs(v) < 0.1 ? 0 : v);
+  const state = { buttons: Array.from({ length: 17 }, (_, i) => { const b = p.buttons[i]; return { pressed: !!(b && b.pressed), value: b ? b.value : 0 }; }), axes: [0, 1, 2, 3].map((i) => dz(p.axes[i] || 0)) };
+  const sig = JSON.stringify(state);
+  if (sig === padProbe) return;
+  padProbe = sig;
+  toRunner({ t: "pad", state });
+}
+setInterval(pollPhysicalPad, 4);
+
+async function harvest() {
+  let size = 100;
+  const out = [];
+  for (let p = 1; p <= 40; p++) {
+    let res = await api("/game/gameList", { page: p, page_size: size, label_name: "", game_name: "", platform: 3 });
+    let list = res.data && res.data.data;
+    if (p === 1 && !Array.isArray(list) && size > 24) {
+      size = 24;
+      res = await api("/game/gameList", { page: p, page_size: size, label_name: "", game_name: "", platform: 3 });
+      list = res.data && res.data.data;
+    }
+    if (Number(res.status) !== 200 || !Array.isArray(list) || !list.length) break;
+    for (const g of list) {
+      let icon = String(g.game_main_img || "");
+      try { icon = icon ? new URL(icon, SITE + "/").href : ""; } catch { icon = ""; }
+      out.push({ id: String(g.id), name: String(g.game_name || ""), icon, key: String(g.game_key || "") });
+    }
+    if (out.length >= (Number(res.data.total) || 0)) break;
+  }
+  if (!out.length) return;
+  library = out;
+  try { localStorage.setItem(GAMES_KEY, JSON.stringify({ t: Date.now(), games: out })); } catch {}
+  if (!label && !$("catalog").hidden) renderLibrary(true);
+}
+
+start();
+</script>
+</body>
+</html>
